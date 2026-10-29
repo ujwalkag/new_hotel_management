@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Room Types — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Room Types</span>
+        <span class="lang-hi">कमरा प्रकार</span>
+    </h1>
+    <p>
+        <span class="lang-en">Manage room categories and pricing</span>
+        <span class="lang-hi">कमरा श्रेणियाँ और मूल्य निर्धारण प्रबंधित करें</span>
+    </p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Room Types</span>
+            <span class="lang-hi">कमरा प्रकार</span>
+        </h3>
+        <button class="btn btn-primary btn-sm" onclick="RoomTypes.openAddModal()">
+            <span class="lang-en">+ Add Room Type</span>
+            <span class="lang-hi">+ कमरा प्रकार जोड़ें</span>
+        </button>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <span class="lang-en">Name (EN)</span>
+                        <span class="lang-hi">नाम (EN)</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Name (HI)</span>
+                        <span class="lang-hi">नाम (HI)</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Category</span>
+                        <span class="lang-hi">श्रेणी</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Price / Night</span>
+                        <span class="lang-hi">मूल्य / रात</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Status</span>
+                        <span class="lang-hi">स्थिति</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Actions</span>
+                        <span class="lang-hi">कार्रवाई</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="room-types-body">
+                <tr>
+                    <td colspan="6" class="text-center text-muted" style="padding:32px">
+                        <div class="loading-spinner"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add / Edit Room Type Modal -->
+<div id="modal-room-type" class="modal-overlay">
+    <div class="modal" style="max-width:520px">
+        <div class="modal-header">
+            <h3 id="modal-room-type-title">
+                <span class="lang-en">Add Room Type</span>
+                <span class="lang-hi">कमरा प्रकार जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-room-type')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="rt-edit-id" value="">
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Name (English) *</span>
+                        <span class="lang-hi">नाम (अंग्रेज़ी) *</span>
+                    </label>
+                    <input type="text" id="rt-name-en" class="form-control"
+                           placeholder='{% translate "e.g. Deluxe Room" %}'>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Name (Hindi) *</span>
+                        <span class="lang-hi">नाम (हिंदी) *</span>
+                    </label>
+                    <input type="text" id="rt-name-hi" class="form-control"
+                           placeholder="उदा. डीलक्स कमरा">
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Category *</span>
+                        <span class="lang-hi">श्रेणी *</span>
+                    </label>
+                    <select id="rt-category" class="form-control">
+                        <option value="ac">{% translate "AC" %}</option>
+                        <option value="non_ac">{% translate "Non-AC" %}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Price / Night (₹) *</span>
+                        <span class="lang-hi">मूल्य / रात (₹) *</span>
+                    </label>
+                    <input type="number" id="rt-price" class="form-control"
+                           placeholder="e.g. 1500" min="0" step="1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Description (English)</span>
+                    <span class="lang-hi">विवरण (अंग्रेज़ी)</span>
+                </label>
+                <textarea id="rt-desc-en" class="form-control" rows="2"
+                          placeholder='{% translate "Optional description..." %}'></textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Description (Hindi)</span>
+                    <span class="lang-hi">विवरण (हिंदी)</span>
+                </label>
+                <textarea id="rt-desc-hi" class="form-control" rows="2"
+                          placeholder="वैकल्पिक विवरण..."></textarea>
+            </div>
+            <div class="form-check">
+                <input type="checkbox" id="rt-active" checked>
+                <label for="rt-active" style="margin:0;font-weight:600;font-size:0.85rem">
+                    <span class="lang-en">Active</span>
+                    <span class="lang-hi">सक्रिय</span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-room-type')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-save-rt" onclick="RoomTypes.save()">
+                <span class="lang-en">Save</span>
+                <span class="lang-hi">सहेजें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="modal-delete-rt" class="modal-overlay">
+    <div class="modal" style="max-width:400px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Delete Room Type</span>
+                <span class="lang-hi">कमरा प्रकार हटाएं</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-delete-rt')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>
+                <span class="lang-en">Are you sure you want to delete "<strong id="delete-rt-name"></strong>"? This cannot be undone.</span>
+                <span class="lang-hi">क्या आप "<strong id="delete-rt-name-hi"></strong>" को हटाना चाहते हैं? यह पूर्ववत नहीं किया जा सकता।</span>
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-delete-rt')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-danger" id="btn-confirm-delete-rt" onclick="RoomTypes.confirmDelete()">
+                <span class="lang-en">Delete</span>
+                <span class="lang-hi">हटाएं</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var allTypes = [];
+    var deleteId = null;
+
+    // ---- Load Room Types ----
+    function loadTypes() {
+        H.apiCall('/api/room-types/')
+            .then(function (data) {
+                allTypes = data.types || [];
+                renderTable();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load room types'), 'error'); });
+    }
+
+    // ---- Render Table ----
+    function renderTable() {
+        var tbody = document.getElementById('room-types-body');
+        if (allTypes.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">' +
+                '<div class="empty-state"><div class="icon">🏷️</div>' +
+                '<p><span class="lang-en">No room types yet</span>' +
+                '<span class="lang-hi">अभी तक कोई कमरा प्रकार नहीं</span></p></div>' +
+                '</td></tr>';
+            return;
+        }
+        var html = '';
+        allTypes.forEach(function (t) {
+            var categoryBadge = t.room_category === 'ac'
+                ? ("<span class=\"room-category-badge ac-badge\">" + gettext("AC") + "</span>")
+                : ("<span class=\"room-category-badge nonac-badge\">" + gettext("Non-AC") + "</span>");
+            var statusBadge = t.is_active
+                ? ("<span class=\"badge badge-success\">" + "<span class=\"lang-en\">" + gettext("Active") + "</span>" + "<span class=\"lang-hi\">" + "सक्रिय" + "</span>" + "</span>")
+                : ("<span class=\"badge badge-secondary\">" + "<span class=\"lang-en\">" + gettext("Inactive") + "</span>" + "<span class=\"lang-hi\">" + "निष्क्रिय" + "</span>" + "</span>");
+
+            html +=
+                '<tr>' +
+                '<td class="fw-semibold">' + H.escapeHtml(t.name_en) + '</td>' +
+                '<td>' + H.escapeHtml(t.name_hi || '—') + '</td>' +
+                '<td>' + categoryBadge + '</td>' +
+                '<td class="fw-bold">' + H.formatCurrency(t.price_per_night) + '</td>' +
+                '<td>' + statusBadge + '</td>' +
+                '<td>' +
+                '<div class="btn-group">' +
+                '<button class="btn btn-outline btn-sm" onclick="RoomTypes.openEditModal(' + t.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("Edit") + "</span>" + "<span class=\"lang-hi\">" + "संपादन" + "</span>") +
+                '</button>' +
+                '<button class="btn btn-danger btn-sm" onclick="RoomTypes.openDeleteModal(' + t.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>") +
+                '</button>' +
+                '</div>' +
+                '</td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    // ---- Open Add Modal ----
+    function openAddModal() {
+        document.getElementById('rt-edit-id').value = '';
+        document.getElementById('rt-name-en').value = '';
+        document.getElementById('rt-name-hi').value = '';
+        document.getElementById('rt-category').value = 'ac';
+        document.getElementById('rt-price').value = '';
+        document.getElementById('rt-desc-en').value = '';
+        document.getElementById('rt-desc-hi').value = '';
+        document.getElementById('rt-active').checked = true;
+        document.getElementById('modal-room-type-title').innerHTML =
+            ("<span class=\"lang-en\">" + gettext("Add Room Type") + "</span>" + "<span class=\"lang-hi\">" + "कमरा प्रकार जोड़ें" + "</span>");
+        H.openModal('modal-room-type');
+    }
+
+    // ---- Open Edit Modal ----
+    function openEditModal(id) {
+        var t = allTypes.find(function (x) { return x.id === id; });
+        if (!t) return;
+        document.getElementById('rt-edit-id').value = t.id;
+        document.getElementById('rt-name-en').value = t.name_en || '';
+        document.getElementById('rt-name-hi').value = t.name_hi || '';
+        document.getElementById('rt-category').value = t.room_category || 'ac';
+        document.getElementById('rt-price').value = t.price_per_night || '';
+        document.getElementById('rt-desc-en').value = t.description_en || '';
+        document.getElementById('rt-desc-hi').value = t.description_hi || '';
+        document.getElementById('rt-active').checked = t.is_active !== false;
+        document.getElementById('modal-room-type-title').innerHTML =
+            ("<span class=\"lang-en\">" + gettext("Edit Room Type") + "</span>" + "<span class=\"lang-hi\">" + "कमरा प्रकार संपादित करें" + "</span>");
+        H.openModal('modal-room-type');
+    }
+
+    // ---- Save (Create or Update) ----
+    function save() {
+        var nameEnEl = document.getElementById('rt-name-en');
+        var nameHiEl = document.getElementById('rt-name-hi');
+        var priceEl = document.getElementById('rt-price');
+
+        var valid = true;
+        if (!H.validateRequired(nameEnEl)) valid = false;
+        if (!H.validateRequired(nameHiEl)) valid = false;
+        if (!H.validateRequired(priceEl)) valid = false;
+        if (!valid) return;
+
+        var editId = document.getElementById('rt-edit-id').value;
+        var payload = {
+            name_en: nameEnEl.value.trim(),
+            name_hi: nameHiEl.value.trim(),
+            room_category: document.getElementById('rt-category').value,
+            price_per_night: parseFloat(priceEl.value),
+            description_en: document.getElementById('rt-desc-en').value.trim(),
+            description_hi: document.getElementById('rt-desc-hi').value.trim(),
+            is_active: document.getElementById('rt-active').checked
+        };
+
+        var url = editId ? '/api/room-types/' + editId + '/update/' : '/api/room-types/';
+        var btn = document.getElementById('btn-save-rt');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall(url, 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(editId ? gettext('Room type updated!') : gettext('Room type created!'), 'success');
+                    H.closeModal('modal-room-type');
+                    loadTypes();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to save'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Save") + "</span>" + "<span class=\"lang-hi\">" + "सहेजें" + "</span>");
+            });
+    }
+
+    // ---- Delete ----
+    function openDeleteModal(id) {
+        deleteId = id;
+        var t = allTypes.find(function (x) { return x.id === id; });
+        if (!t) return;
+        document.getElementById('delete-rt-name').textContent = t.name_en;
+        document.getElementById('delete-rt-name-hi').textContent = t.name_hi || t.name_en;
+        H.openModal('modal-delete-rt');
+    }
+
+    function confirmDelete() {
+        if (!deleteId) return;
+        var btn = document.getElementById('btn-confirm-delete-rt');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/room-types/' + deleteId + '/delete/', 'POST')
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Room type deleted'), 'success');
+                    H.closeModal('modal-delete-rt');
+                    deleteId = null;
+                    loadTypes();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to delete'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>");
+            });
+    }
+
+    // ---- Init ----
+    loadTypes();
+
+    window.RoomTypes = {
+        openAddModal: openAddModal,
+        openEditModal: openEditModal,
+        save: save,
+        openDeleteModal: openDeleteModal,
+        confirmDelete: confirmDelete
+    };
+})();
+</script>
+{% endblock %}

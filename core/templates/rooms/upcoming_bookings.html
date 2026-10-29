@@ -1,0 +1,604 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Upcoming Bookings — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Upcoming Bookings</span>
+        <span class="lang-hi">आगामी बुकिंग</span>
+    </h1>
+    <p>
+        <span class="lang-en">Manage advance reservations</span>
+        <span class="lang-hi">अग्रिम आरक्षण प्रबंधित करें</span>
+    </p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Reservations</span>
+            <span class="lang-hi">आरक्षण</span>
+        </h3>
+        <div class="d-flex gap-1 align-center">
+            <select id="filter-ub-status" class="form-control" style="max-width:160px">
+                <option value="">
+                    {% translate "All Status" %}
+                </option>
+                <option value="pending">{% translate "Pending" %}</option>
+                <option value="confirmed">{% translate "Confirmed" %}</option>
+                <option value="done">{% translate "Done" %}</option>
+                <option value="cancelled">{% translate "Cancelled" %}</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="UpcomingBook.openAddModal()">
+                <span class="lang-en">+ Add Reservation</span>
+                <span class="lang-hi">+ आरक्षण जोड़ें</span>
+            </button>
+        </div>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <span class="lang-en">Guest Name</span>
+                        <span class="lang-hi">अतिथि नाम</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Phone</span>
+                        <span class="lang-hi">फ़ोन</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Room / Type</span>
+                        <span class="lang-hi">कमरा / प्रकार</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Check-in</span>
+                        <span class="lang-hi">चेक-इन</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Check-out</span>
+                        <span class="lang-hi">चेक-आउट</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Advance</span>
+                        <span class="lang-hi">अग्रिम</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Notes</span>
+                        <span class="lang-hi">टिप्पणी</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Status</span>
+                        <span class="lang-hi">स्थिति</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Actions</span>
+                        <span class="lang-hi">कार्रवाई</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="upcoming-bookings-body">
+                <tr>
+                    <td colspan="9" class="text-center text-muted" style="padding:32px">
+                        <div class="loading-spinner"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add / Edit Reservation Modal -->
+<div id="modal-reservation" class="modal-overlay">
+    <div class="modal" style="max-width:560px">
+        <div class="modal-header">
+            <h3 id="modal-reservation-title">
+                <span class="lang-en">Add Reservation</span>
+                <span class="lang-hi">आरक्षण जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-reservation')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="ub-edit-id" value="">
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Guest Name *</span>
+                        <span class="lang-hi">अतिथि नाम *</span>
+                    </label>
+                    <input type="text" id="ub-guest-name" class="form-control"
+                           placeholder='{% translate "Guest name" %}'>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Phone *</span>
+                        <span class="lang-hi">फ़ोन *</span>
+                    </label>
+                    <input type="text" id="ub-phone" class="form-control"
+                           placeholder='{% translate "Phone number" %}' inputmode="tel">
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Room (optional)</span>
+                        <span class="lang-hi">कमरा (वैकल्पिक)</span>
+                    </label>
+                    <select id="ub-room" class="form-control">
+                        <option value="">{% translate "Select Room" %}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Room Type (optional)</span>
+                        <span class="lang-hi">कमरा प्रकार (वैकल्पिक)</span>
+                    </label>
+                    <select id="ub-room-type" class="form-control">
+                        <option value="">{% translate "Select Type" %}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Check-in Date *</span>
+                        <span class="lang-hi">चेक-इन तारीख *</span>
+                    </label>
+                    <input type="date" id="ub-checkin" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Check-out Date</span>
+                        <span class="lang-hi">चेक-आउट तारीख</span>
+                    </label>
+                    <input type="date" id="ub-checkout" class="form-control">
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Advance Paid (₹)</span>
+                        <span class="lang-hi">अग्रिम भुगतान (₹)</span>
+                    </label>
+                    <input type="number" id="ub-advance" class="form-control"
+                           placeholder="0" min="0" step="1">
+                </div>
+                <div></div>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Notes</span>
+                    <span class="lang-hi">टिप्पणियाँ</span>
+                </label>
+                <textarea id="ub-notes" class="form-control" rows="2"
+                          placeholder='{% translate "Additional notes..." %}'></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-reservation')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-save-ub" onclick="UpcomingBook.save()">
+                <span class="lang-en">Save</span>
+                <span class="lang-hi">सहेजें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Mark Done / Convert to Booking Modal -->
+<div id="modal-mark-done" class="modal-overlay">
+    <div class="modal" style="max-width:560px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Convert to Active Booking</span>
+                <span class="lang-hi">सक्रिय बुकिंग में बदलें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-mark-done')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="md-booking-id" value="">
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Guest Name</span>
+                        <span class="lang-hi">अतिथि नाम</span>
+                    </label>
+                    <input type="text" id="md-guest-name" class="form-control" readonly
+                           style="background:var(--bg)">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Phone</span>
+                        <span class="lang-hi">फ़ोन</span>
+                    </label>
+                    <input type="text" id="md-phone" class="form-control" readonly
+                           style="background:var(--bg)">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Room *</span>
+                    <span class="lang-hi">कमरा *</span>
+                </label>
+                <select id="md-room" class="form-control">
+                    <option value="">{% translate "Select Room" %}</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Aadhaar Number *</span>
+                    <span class="lang-hi">आधार नंबर *</span>
+                </label>
+                <input type="text" id="md-aadhaar" class="form-control"
+                       placeholder='{% translate "12-digit Aadhaar" %}' maxlength="12" inputmode="numeric">
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Address</span>
+                    <span class="lang-hi">पता</span>
+                </label>
+                <textarea id="md-address" class="form-control" rows="2"
+                          placeholder='{% translate "Address (optional)" %}'></textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Notes</span>
+                    <span class="lang-hi">टिप्पणियाँ</span>
+                </label>
+                <textarea id="md-notes" class="form-control" rows="2"
+                          placeholder='{% translate "Notes (optional)" %}'></textarea>
+            </div>
+            <div class="form-check">
+                <input type="checkbox" id="md-has-gstin">
+                <label for="md-has-gstin" style="margin:0;font-weight:600;font-size:0.85rem">
+                    <span class="lang-en">Has GSTIN</span>
+                    <span class="lang-hi">GSTIN है</span>
+                </label>
+            </div>
+            <div id="md-gstin-field" class="form-group mt-1" style="display:none">
+                <input type="text" id="md-gstin" class="form-control"
+                       placeholder='{% translate "Enter GSTIN" %}' maxlength="15">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-mark-done')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-success" id="btn-mark-done" onclick="UpcomingBook.confirmMarkDone()">
+                <span class="lang-en">Confirm & Check-in</span>
+                <span class="lang-hi">पुष्टि करें और चेक-इन</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var allBookings = [];
+    var availableRooms = [];
+    var roomTypes = [];
+
+    // ---- Load Bookings ----
+    function loadBookings() {
+        H.apiCall('/api/upcoming-bookings/')
+            .then(function (data) {
+                allBookings = data.bookings || [];
+                renderTable();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load bookings'), 'error'); });
+    }
+
+    // ---- Load Rooms (for dropdowns) ----
+    function loadRooms() {
+        H.apiCall('/api/rooms/')
+            .then(function (data) {
+                var rooms = data.rooms || [];
+                availableRooms = rooms.filter(function (r) { return r.status === 'available'; });
+
+                // Extract unique room types
+                var typeMap = {};
+                (data.room_types || []).forEach(function (t) { typeMap[t.id] = t; });
+                rooms.forEach(function (r) {
+                    if (r.room_type) typeMap[r.room_type.id] = r.room_type;
+                });
+                roomTypes = Object.values(typeMap);
+
+                populateRoomDropdowns();
+            })
+            .catch(function (err) { H.showToast(gettext('Failed to load rooms: ') + err.message, 'error'); });
+    }
+
+    function populateRoomDropdowns() {
+        var selectors = ['ub-room', 'md-room'];
+        selectors.forEach(function (selId) {
+            var sel = document.getElementById(selId);
+            if (!sel) return;
+            sel.innerHTML = ("<option value=\"\">" + gettext("Select Room") + "</option>");
+            availableRooms.forEach(function (r) {
+                var typeName = r.room_type ? H.getLocalizedName(r.room_type) : '';
+                sel.innerHTML += '<option value="' + r.id + '">' +
+                    H.escapeHtml(r.room_number) + ' — ' + H.escapeHtml(typeName) + '</option>';
+            });
+        });
+
+        var typeSel = document.getElementById('ub-room-type');
+        if (typeSel) {
+            typeSel.innerHTML = ("<option value=\"\">" + gettext("Select Type") + "</option>");
+            roomTypes.forEach(function (t) {
+                typeSel.innerHTML += '<option value="' + t.id + '">' + H.escapeHtml(H.getLocalizedName(t)) + '</option>';
+            });
+        }
+    }
+
+    // ---- Render Table ----
+    function renderTable() {
+        var statusFilter = document.getElementById('filter-ub-status').value;
+        var filtered = allBookings.filter(function (b) {
+            if (statusFilter && b.status !== statusFilter) return false;
+            return true;
+        });
+
+        var tbody = document.getElementById('upcoming-bookings-body');
+        if (filtered.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="9" class="text-center text-muted" style="padding:32px">' +
+                '<div class="empty-state"><div class="icon">📅</div>' +
+                '<p><span class="lang-en">No upcoming bookings</span>' +
+                '<span class="lang-hi">कोई आगामी बुकिंग नहीं</span></p></div>' +
+                '</td></tr>';
+            return;
+        }
+
+        var html = '';
+        filtered.forEach(function (b) {
+            var statusBadge = '';
+            switch (b.status) {
+                case 'pending':
+                    statusBadge = ("<span class=\"badge badge-warning\">" + "<span class=\"lang-en\">" + gettext("Pending") + "</span>" + "<span class=\"lang-hi\">" + "लंबित" + "</span>" + "</span>");
+                    break;
+                case 'confirmed':
+                    statusBadge = ("<span class=\"badge badge-info\">" + "<span class=\"lang-en\">" + gettext("Confirmed") + "</span>" + "<span class=\"lang-hi\">" + "पुष्टि" + "</span>" + "</span>");
+                    break;
+                case 'done':
+                    statusBadge = ("<span class=\"badge badge-success\">" + "<span class=\"lang-en\">" + gettext("Done") + "</span>" + "<span class=\"lang-hi\">" + "पूर्ण" + "</span>" + "</span>");
+                    break;
+                case 'cancelled':
+                    statusBadge = ("<span class=\"badge badge-danger\">" + "<span class=\"lang-en\">" + gettext("Cancelled") + "</span>" + "<span class=\"lang-hi\">" + "रद्द" + "</span>" + "</span>");
+                    break;
+                default:
+                    statusBadge = '<span class="badge badge-secondary">' + H.escapeHtml(b.status) + '</span>';
+            }
+
+            var roomInfo = b.room_number ? H.escapeHtml(b.room_number) : '';
+            if (b.room_type_name) {
+                roomInfo += roomInfo ? ' / ' : '';
+                roomInfo += H.escapeHtml(b.room_type_name);
+            }
+            if (!roomInfo) roomInfo = '—';
+
+            var canAct = b.status === 'pending' || b.status === 'confirmed';
+
+            html +=
+                '<tr>' +
+                '<td class="fw-semibold">' + H.escapeHtml(b.guest_name) + '</td>' +
+                '<td>' + H.escapeHtml(b.guest_phone || '—') + '</td>' +
+                '<td>' + roomInfo + '</td>' +
+                '<td>' + H.formatDate(b.check_in_date) + '</td>' +
+                '<td>' + (b.check_out_date ? H.formatDate(b.check_out_date) : '—') + '</td>' +
+                '<td>' + (b.advance_paid ? H.formatCurrency(b.advance_paid) : '—') + '</td>' +
+                '<td class="fs-sm">' + H.escapeHtml(b.notes || '—') + '</td>' +
+                '<td>' + statusBadge + '</td>' +
+                '<td>' +
+                (canAct ?
+                    '<div class="btn-group">' +
+                    '<button class="btn btn-outline btn-sm" onclick="UpcomingBook.openEditModal(' + b.id + ')">' +
+                    ("<span class=\"lang-en\">" + gettext("Edit") + "</span>" + "<span class=\"lang-hi\">" + "संपादन" + "</span>" + "</button>") +
+                    '<button class="btn btn-success btn-sm" onclick="UpcomingBook.openMarkDoneModal(' + b.id + ')">' +
+                    ("<span class=\"lang-en\">" + gettext("Mark Done") + "</span>" + "<span class=\"lang-hi\">" + "पूर्ण" + "</span>" + "</button>") +
+                    '<button class="btn btn-danger btn-sm" onclick="UpcomingBook.deleteBooking(' + b.id + ')">' +
+                    ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>" + "</button>") +
+                    '</div>'
+                    : '—'
+                ) +
+                '</td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    // ---- Open Add Modal ----
+    function openAddModal() {
+        document.getElementById('ub-edit-id').value = '';
+        document.getElementById('ub-guest-name').value = '';
+        document.getElementById('ub-phone').value = '';
+        document.getElementById('ub-room').value = '';
+        document.getElementById('ub-room-type').value = '';
+        document.getElementById('ub-checkin').value = '';
+        document.getElementById('ub-checkout').value = '';
+        document.getElementById('ub-advance').value = '';
+        document.getElementById('ub-notes').value = '';
+        document.getElementById('modal-reservation-title').innerHTML =
+            ("<span class=\"lang-en\">" + gettext("Add Reservation") + "</span>" + "<span class=\"lang-hi\">" + "आरक्षण जोड़ें" + "</span>");
+        H.openModal('modal-reservation');
+    }
+
+    // ---- Open Edit Modal ----
+    function openEditModal(id) {
+        var b = allBookings.find(function (x) { return x.id === id; });
+        if (!b) return;
+        document.getElementById('ub-edit-id').value = b.id;
+        document.getElementById('ub-guest-name').value = b.guest_name || '';
+        document.getElementById('ub-phone').value = b.guest_phone || '';
+        document.getElementById('ub-room').value = b.room_id || '';
+        document.getElementById('ub-room-type').value = b.room_type_id || '';
+        document.getElementById('ub-checkin').value = b.check_in_date || '';
+        document.getElementById('ub-checkout').value = b.check_out_date || '';
+        document.getElementById('ub-advance').value = b.advance_paid || '';
+        document.getElementById('ub-notes').value = b.notes || '';
+        document.getElementById('modal-reservation-title').innerHTML =
+            ("<span class=\"lang-en\">" + gettext("Edit Reservation") + "</span>" + "<span class=\"lang-hi\">" + "आरक्षण संपादित करें" + "</span>");
+        H.openModal('modal-reservation');
+    }
+
+    // ---- Save Reservation ----
+    function save() {
+        var nameEl = document.getElementById('ub-guest-name');
+        var phoneEl = document.getElementById('ub-phone');
+        var checkinEl = document.getElementById('ub-checkin');
+
+        var valid = true;
+        if (!H.validateRequired(nameEl)) valid = false;
+        if (!H.validateRequired(phoneEl)) valid = false;
+        if (!H.validateRequired(checkinEl)) valid = false;
+        if (!valid) return;
+
+        var editId = document.getElementById('ub-edit-id').value;
+        var payload = {
+            guest_name: nameEl.value.trim(),
+            guest_phone: phoneEl.value.trim(),
+            room_id: document.getElementById('ub-room').value || null,
+            room_type_id: document.getElementById('ub-room-type').value || null,
+            check_in_date: checkinEl.value,
+            check_out_date: document.getElementById('ub-checkout').value || null,
+            advance_paid: parseFloat(document.getElementById('ub-advance').value) || 0,
+            notes: document.getElementById('ub-notes').value.trim()
+        };
+
+        var url = editId
+            ? '/api/upcoming-bookings/' + editId + '/update/'
+            : '/api/upcoming-bookings/create/';
+
+        var btn = document.getElementById('btn-save-ub');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall(url, 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(editId ? gettext('Reservation updated!') : gettext('Reservation created!'), 'success');
+                    H.closeModal('modal-reservation');
+                    loadBookings();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to save'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Save") + "</span>" + "<span class=\"lang-hi\">" + "सहेजें" + "</span>");
+            });
+    }
+
+    // ---- Delete Booking ----
+    function deleteBooking(id) {
+        H.confirmAction(gettext('Delete this reservation?'), function () {
+            H.apiCall('/api/upcoming-bookings/' + id + '/delete/', 'POST')
+                .then(function (resp) {
+                    if (resp.success) {
+                        H.showToast(gettext('Reservation deleted'), 'success');
+                        loadBookings();
+                    } else {
+                        H.showToast(resp.error || gettext('Failed to delete'), 'error');
+                    }
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    }
+
+    // ---- Mark Done Modal ----
+    function openMarkDoneModal(id) {
+        var b = allBookings.find(function (x) { return x.id === id; });
+        if (!b) return;
+        document.getElementById('md-booking-id').value = b.id;
+        document.getElementById('md-guest-name').value = b.guest_name || '';
+        document.getElementById('md-phone').value = b.guest_phone || '';
+        document.getElementById('md-room').value = b.room_id || '';
+        document.getElementById('md-aadhaar').value = '';
+        document.getElementById('md-address').value = '';
+        document.getElementById('md-notes').value = b.notes || '';
+        document.getElementById('md-has-gstin').checked = false;
+        document.getElementById('md-gstin-field').style.display = 'none';
+        document.getElementById('md-gstin').value = '';
+        H.openModal('modal-mark-done');
+    }
+
+    function confirmMarkDone() {
+        var roomEl = document.getElementById('md-room');
+        var aadhaarEl = document.getElementById('md-aadhaar');
+
+        var valid = true;
+        if (!H.validateRequired(roomEl)) valid = false;
+        if (!H.validateRequired(aadhaarEl)) valid = false;
+
+        var aadhaarVal = aadhaarEl.value.trim();
+        if (aadhaarVal && !/^\d{12}$/.test(aadhaarVal)) {
+            aadhaarEl.classList.add('error');
+            H.showToast(gettext('Aadhaar must be 12 digits'), 'error');
+            valid = false;
+        }
+        if (!valid) return;
+
+        var bookingId = document.getElementById('md-booking-id').value;
+        var hasGstin = document.getElementById('md-has-gstin').checked;
+
+        var btn = document.getElementById('btn-mark-done');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/upcoming-bookings/' + bookingId + '/mark-done/', 'POST', {
+            room_id: parseInt(roomEl.value),
+            guest_aadhaar: aadhaarVal,
+            guest_address: document.getElementById('md-address').value.trim(),
+            notes: document.getElementById('md-notes').value.trim(),
+            has_gstin: hasGstin,
+            gstin_number: hasGstin ? document.getElementById('md-gstin').value.trim() : ''
+        })
+        .then(function (resp) {
+            if (resp.success) {
+                H.showToast(gettext('Booking created! Guest checked in.'), 'success');
+                H.closeModal('modal-mark-done');
+                loadBookings();
+                loadRooms(); // Refresh room availability
+            } else {
+                H.showToast(resp.error || gettext('Failed to mark done'), 'error');
+            }
+        })
+        .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+        .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Confirm & Check-in") + "</span>" + "<span class=\"lang-hi\">" + "पुष्टि करें और चेक-इन" + "</span>");
+        });
+    }
+
+    // ---- Event Bindings ----
+    document.getElementById('filter-ub-status').addEventListener('change', renderTable);
+
+    document.getElementById('md-has-gstin').addEventListener('change', function () {
+        document.getElementById('md-gstin-field').style.display = this.checked ? '' : 'none';
+    });
+
+    // ---- Init ----
+    loadBookings();
+    loadRooms();
+
+    // Public API
+    window.UpcomingBook = {
+        openAddModal: openAddModal,
+        openEditModal: openEditModal,
+        save: save,
+        deleteBooking: deleteBooking,
+        openMarkDoneModal: openMarkDoneModal,
+        confirmMarkDone: confirmMarkDone
+    };
+})();
+</script>
+{% endblock %}

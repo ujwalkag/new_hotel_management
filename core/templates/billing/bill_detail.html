@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Bill Detail — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-center justify-between" style="flex-wrap:wrap;gap:12px">
+    <div>
+        <h1>
+            <span class="lang-en">Bill Detail</span>
+            <span class="lang-hi">बिल विवरण</span>
+        </h1>
+        <p>
+            <span class="lang-en">Viewing bill information</span>
+            <span class="lang-hi">बिल की जानकारी देखें</span>
+        </p>
+    </div>
+    <div class="btn-group">
+        <a href="/billing/history/" class="btn btn-outline btn-sm">
+            ← <span class="lang-en">Back</span><span class="lang-hi">वापस</span>
+        </a>
+        <button class="btn btn-primary btn-sm" id="btn-print">
+            🖨️ <span class="lang-en">Print Receipt</span><span class="lang-hi">रसीद प्रिंट करें</span>
+        </button>
+        {% if is_admin and bill.bill_type == 'manual' %}
+        <a class="btn btn-outline btn-sm" href="/billing/edit/{{ bill.id }}/"><span class="lang-en">Edit</span><span class="lang-hi">संपादन</span></a>
+        {% endif %}
+        <button class="btn btn-danger btn-sm" id="btn-delete" {% if not is_admin %}hidden disabled{% endif %}>
+            🗑️ <span class="lang-en">Delete</span><span class="lang-hi">हटाएं</span>
+        </button>
+    </div>
+</div>
+
+<div class="d-grid" style="grid-template-columns:1fr 320px; gap:24px; align-items:start">
+    <!-- Main Info -->
+    <div>
+        <!-- Bill Header Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3 id="bill-number-heading">—</h3>
+                <span id="bill-type-badge" class="badge badge-primary"></span>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+                <div>
+                    <div class="fs-sm text-muted mb-1">
+                        <span class="lang-en">Date</span><span class="lang-hi">दिनांक</span>
+                    </div>
+                    <div class="fw-semibold" id="bill-date">—</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted mb-1">
+                        <span class="lang-en">Customer</span><span class="lang-hi">ग्राहक</span>
+                    </div>
+                    <div class="fw-semibold" id="bill-customer">—</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted mb-1">
+                        <span class="lang-en">Phone</span><span class="lang-hi">फ़ोन</span>
+                    </div>
+                    <div class="fw-semibold" id="bill-phone">—</div>
+                </div>
+            </div>
+            <div id="bill-notes-section" class="mt-2" style="display:none">
+                <div class="fs-sm text-muted mb-1">
+                    <span class="lang-en">Notes</span><span class="lang-hi">टिप्पणियाँ</span>
+                </div>
+                <div id="bill-notes" class="fs-sm">—</div>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Items</span>
+                    <span class="lang-hi">आइटम</span>
+                </h3>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>
+                                <span class="lang-en">Item</span><span class="lang-hi">आइटम</span>
+                            </th>
+                            <th>
+                                <span class="lang-en">Qty</span><span class="lang-hi">मात्रा</span>
+                            </th>
+                            <th>
+                                <span class="lang-en">Price</span><span class="lang-hi">दर</span>
+                            </th>
+                            <th>
+                                <span class="lang-en">Total</span><span class="lang-hi">कुल</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-body">
+                        <tr><td colspan="5" class="text-center text-muted"><div class="loading-spinner"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Sidebar -->
+    <div class="card" style="position:sticky;top:24px">
+        <h3 class="mb-2">
+            <span class="lang-en">Summary</span>
+            <span class="lang-hi">सारांश</span>
+        </h3>
+        <div class="bill-summary" style="border-top:none;padding-top:0;margin-top:0">
+            <div class="line">
+                <span><span class="lang-en">Subtotal</span><span class="lang-hi">उप-योग</span></span>
+                <span id="detail-subtotal">₹0.00</span>
+            </div>
+            <div class="line" id="detail-gst-line" style="display:none">
+                <span>GST (<span id="detail-gst-pct">0</span>%)</span>
+                <span id="detail-gst-amt">₹0.00</span>
+            </div>
+            <div class="line total">
+                <span><span class="lang-en">Grand Total</span><span class="lang-hi">कुल योग</span></span>
+                <span id="detail-total">₹0.00</span>
+            </div>
+            <p id="detail-settlement"></p>
+        </div>
+        <div class="mt-2 fs-sm text-muted">
+            <span class="lang-en">Bill Language:</span>
+            <span class="lang-hi">बिल भाषा:</span>
+            <span id="detail-lang" class="fw-semibold">—</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    // Extract bill id from URL: /billing/detail/{id}/
+    var pathParts = window.location.pathname.split('/').filter(Boolean);
+    var billId = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
+
+    function loadBill() {
+        H.apiCall('/api/bill/' + billId + '/')
+            .then(function (data) {
+                var b = data.bill || data;
+                // Header
+                document.getElementById('bill-number-heading').textContent = b.bill_number;
+                var typeBadge = document.getElementById('bill-type-badge');
+                typeBadge.textContent = gettext(b.bill_type);
+                document.getElementById('bill-date').textContent = H.formatDateTime(b.created_at);
+                document.getElementById('bill-customer').textContent = b.customer_name || '—';
+                document.getElementById('bill-phone').textContent = b.customer_phone || '—';
+                if (b.notes) {
+                    document.getElementById('bill-notes-section').style.display = '';
+                    document.getElementById('bill-notes').textContent = b.notes;
+                }
+
+                // Items
+                var items = b.items || [];
+                var tbody = document.getElementById('items-body');
+                if (items.length === 0) {
+                    tbody.innerHTML = ("<tr>" + "<td colspan=\"5\" class=\"text-center text-muted\">" + gettext("No items") + "</td>" + "</tr>");
+                } else {
+                    var lang = H.getCurrentLang();
+                    var html = '';
+                    items.forEach(function (item, idx) {
+                        var name = lang === 'hi' ? (item.item_name_hi || item.item_name_en) : item.item_name_en;
+                        html +=
+                            '<tr>' +
+                            '<td>' + (idx + 1) + '</td>' +
+                            '<td>' + H.escapeHtml(name) + '</td>' +
+                            '<td>' + item.quantity + '</td>' +
+                            '<td>' + H.formatCurrency(item.price) + '</td>' +
+                            '<td class="fw-bold">' + H.formatCurrency(item.total) + '</td>' +
+                            '</tr>';
+                    });
+                    tbody.innerHTML = html;
+                }
+
+                // Summary
+                document.getElementById('detail-subtotal').textContent = H.formatCurrency(b.subtotal);
+                if (b.gst_amount && parseFloat(b.gst_amount) > 0) {
+                    document.getElementById('detail-gst-line').style.display = '';
+                    document.getElementById('detail-gst-pct').textContent = b.gst_percentage || '?';
+                    document.getElementById('detail-gst-amt').textContent = H.formatCurrency(b.gst_amount);
+                }
+                document.getElementById('detail-total').textContent = H.formatCurrency(b.total);
+                document.getElementById('detail-settlement').textContent =
+                    (H.getCurrentLang() === 'hi' ? 'अग्रिम भुगतान: ' : gettext('Advance paid: ')) + H.formatCurrency(b.advance_paid) +
+                    (H.getCurrentLang() === 'hi' ? ' | शेष देय: ' : ' | Balance due: ') + H.formatCurrency(b.balance_due) +
+                    (H.getCurrentLang() === 'hi' ? ' | वापसी देय: ' : ' | Refund due: ') + H.formatCurrency(b.refund_due);
+                document.getElementById('detail-lang').textContent = b.language === 'hi' ? 'हिन्दी' : 'English';
+            })
+            .catch(function (err) {
+                H.showToast(gettext('Failed to load bill: ') + err.message, 'error');
+            });
+    }
+
+    // Print
+    document.getElementById('btn-print').addEventListener('click', function () {
+        H.printReceipt(billId);
+    });
+
+    // Delete
+    document.getElementById('btn-delete').addEventListener('click', function () {
+        H.confirmAction(gettext('Are you sure you want to delete this bill?'), function () {
+            H.apiCall('/api/bill/' + billId + '/delete/', 'POST')
+                .then(function (resp) {
+                    if (resp.success) {
+                        H.showToast(gettext('Bill deleted'), 'success');
+                        setTimeout(function () { window.location.href = '/billing/history/'; }, 800);
+                    } else {
+                        H.showToast(resp.error || gettext('Delete failed'), 'error');
+                    }
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    });
+
+    loadBill();
+})();
+</script>
+{% endblock %}

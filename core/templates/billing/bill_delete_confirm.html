@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Delete Bill" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Delete" %} {{ bill.bill_number }}?</h1>
+<p>{% translate "This hides the bill from history. Booking and order links remain preserved." %}</p>
+<form method="post">{% csrf_token %}
+    <button type="submit" class="btn btn-danger">{% translate "Confirm delete" %}</button>
+    <a class="btn btn-outline" href="/billing/history/">{% translate "Cancel" %}</a>
+</form>
+{% endblock %}

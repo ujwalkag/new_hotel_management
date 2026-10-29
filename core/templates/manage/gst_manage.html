@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "GST Rates — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">GST Rate Management</span>
+        <span class="lang-hi">GST दर प्रबंधन</span>
+    </h1>
+    <p>
+        <span class="lang-en">Configure GST rates for billing</span>
+        <span class="lang-hi">बिलिंग के लिए GST दरें कॉन्फ़िगर करें</span>
+    </p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">GST Rates</span>
+            <span class="lang-hi">GST दरें</span>
+        </h3>
+        <button class="btn btn-primary btn-sm" onclick="GstManage.openModal()">
+            + <span class="lang-en">Add GST Rate</span><span class="lang-hi">GST दर जोड़ें</span>
+        </button>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th><span class="lang-en">Name</span><span class="lang-hi">नाम</span></th>
+                    <th><span class="lang-en">Percentage</span><span class="lang-hi">प्रतिशत</span></th>
+                    <th><span class="lang-en">Status</span><span class="lang-hi">स्थिति</span></th>
+                    <th><span class="lang-en">Actions</span><span class="lang-hi">कार्रवाइयाँ</span></th>
+                </tr>
+            </thead>
+            <tbody id="gst-body">
+                <tr><td colspan="4" class="text-center"><div class="loading-spinner"></div></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal-gst">
+    <div class="modal" style="max-width:420px">
+        <div class="modal-header">
+            <h3 id="gst-modal-title">
+                <span class="lang-en">Add GST Rate</span>
+                <span class="lang-hi">GST दर जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="Hotel.closeModal('modal-gst')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="gst-edit-id" value="">
+            <div class="form-group">
+                <label><span class="lang-en">Rate Name</span><span class="lang-hi">दर का नाम</span></label>
+                <input type="text" id="gst-name" class="form-control" placeholder='{% translate "e.g. GST 5%, CGST+SGST 18%" %}' required>
+            </div>
+            <div class="form-group">
+                <label><span class="lang-en">Percentage (%)</span><span class="lang-hi">प्रतिशत (%)</span></label>
+                <input type="number" id="gst-percentage" class="form-control" step="0.01" min="0" max="100" required>
+            </div>
+            <div class="form-check">
+                <input type="checkbox" id="gst-is-active" checked>
+                <label for="gst-is-active">
+                    <span class="lang-en">Active</span><span class="lang-hi">सक्रिय</span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="Hotel.closeModal('modal-gst')">
+                <span class="lang-en">Cancel</span><span class="lang-hi">रद्द</span>
+            </button>
+            <button class="btn btn-primary" id="btn-save-gst">
+                <span class="lang-en">Save</span><span class="lang-hi">सहेजें</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var rates = [];
+
+    function loadRates() {
+        H.apiCall('/api/gst/')
+            .then(function (data) {
+                rates = data.rates || [];
+                renderTable();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load GST rates'), 'error'); });
+    }
+
+    function renderTable() {
+        var tbody = document.getElementById('gst-body');
+        if (rates.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="4" class="text-center text-muted" style="padding:40px">' +
+                '<div class="empty-state"><div class="icon">💰</div>' +
+                '<p><span class="lang-en">No GST rates configured</span>' +
+                '<span class="lang-hi">कोई GST दर कॉन्फ़िगर नहीं</span></p>' +
+                '<button class="btn btn-primary btn-sm" onclick="GstManage.openModal()">' +
+                ("+ " + "<span class=\"lang-en\">" + gettext("Add Rate") + "</span>" + "<span class=\"lang-hi\">" + "दर जोड़ें" + "</span>" + "</button>" + "</div>" + "</td>" + "</tr>");
+            return;
+        }
+
+        var html = '';
+        rates.forEach(function (r) {
+            var statusBadge = r.is_active
+                ? ("<span class=\"badge badge-success\">" + "<span class=\"lang-en\">" + gettext("Active") + "</span>" + "<span class=\"lang-hi\">" + "सक्रिय" + "</span>" + "</span>")
+                : ("<span class=\"badge badge-secondary\">" + "<span class=\"lang-en\">" + gettext("Inactive") + "</span>" + "<span class=\"lang-hi\">" + "निष्क्रिय" + "</span>" + "</span>");
+            html +=
+                '<tr>' +
+                '<td class="fw-semibold">' + H.escapeHtml(r.name) + '</td>' +
+                '<td>' + r.percentage + '%</td>' +
+                '<td>' + statusBadge + '</td>' +
+                '<td><div class="btn-group">' +
+                    '<button class="btn btn-sm btn-outline" onclick="GstManage.editRate(' + r.id + (")\">✏️ " + "<span class=\"lang-en\">" + gettext("Edit") + "</span>" + "<span class=\"lang-hi\">" + "संपादित" + "</span>" + "</button>") +
+                    '<button class="btn btn-sm btn-danger" onclick="GstManage.deleteRate(' + r.id + ',\'' + H.escapeHtml(r.name) + '\')">🗑️</button>' +
+                '</div></td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    function openModal(rate) {
+        document.getElementById('gst-edit-id').value = rate ? rate.id : '';
+        document.getElementById('gst-name').value = rate ? rate.name : '';
+        document.getElementById('gst-percentage').value = rate ? rate.percentage : '';
+        document.getElementById('gst-is-active').checked = rate ? rate.is_active : true;
+        var title = document.getElementById('gst-modal-title');
+        title.innerHTML = rate
+            ? ("<span class=\"lang-en\">" + gettext("Edit GST Rate") + "</span>" + "<span class=\"lang-hi\">" + "GST दर संपादित करें" + "</span>")
+            : ("<span class=\"lang-en\">" + gettext("Add GST Rate") + "</span>" + "<span class=\"lang-hi\">" + "GST दर जोड़ें" + "</span>");
+        H.openModal('modal-gst');
+    }
+
+    function editRate(id) {
+        var rate = rates.find(function (r) { return r.id === id; });
+        if (rate) openModal(rate);
+    }
+
+    function saveRate() {
+        var id = document.getElementById('gst-edit-id').value;
+        var name = document.getElementById('gst-name').value.trim();
+        var pct = document.getElementById('gst-percentage').value;
+        if (!name) { H.showToast(gettext('Rate name is required'), 'warning'); return; }
+        if (!pct || parseFloat(pct) < 0) { H.showToast(gettext('Valid percentage required'), 'warning'); return; }
+
+        var payload = {
+            name: name,
+            percentage: parseFloat(pct),
+            is_active: document.getElementById('gst-is-active').checked
+        };
+
+        var url = id ? '/api/gst/' + id + '/update/' : '/api/gst/';
+        H.apiCall(url, 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(id ? gettext('GST rate updated') : gettext('GST rate created'), 'success');
+                    H.closeModal('modal-gst');
+                    loadRates();
+                } else {
+                    H.showToast(resp.error || gettext('Save failed'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+    }
+
+    function deleteRate(id, name) {
+        H.confirmAction(gettext('Delete GST rate "') + name + '"?', function () {
+            H.apiCall('/api/gst/' + id + '/delete/', 'POST')
+                .then(function (resp) {
+                    if (resp.success) { H.showToast(gettext('Rate deleted'), 'success'); loadRates(); }
+                    else H.showToast(resp.error || gettext('Delete failed'), 'error');
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    }
+
+    document.getElementById('btn-save-gst').addEventListener('click', saveRate);
+
+    loadRates();
+
+    window.GstManage = {
+        openModal: function () { openModal(null); },
+        editRate: editRate,
+        deleteRate: deleteRate
+    };
+})();
+</script>
+{% endblock %}

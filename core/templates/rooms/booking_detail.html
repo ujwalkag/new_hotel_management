@@ -1,0 +1,943 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Booking #" %}{{ booking.booking_number }} — {% translate "Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Booking #{{ booking.booking_number }}</span>
+        <span class="lang-hi">बुकिंग #{{ booking.booking_number }}</span>
+    </h1>
+    <p>
+        <span class="lang-en">Room {{ booking.room.room_number }} — {{ booking.room.room_type.name_en }}</span>
+        <span class="lang-hi">कमरा {{ booking.room.room_number }} — {{ booking.room.room_type.name_hi }}</span>
+    </p>
+</div>
+
+{% if booking.status == 'checked_out' %}
+<!-- ====== Checked-Out Readonly Summary ====== -->
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Booking Completed</span>
+            <span class="lang-hi">बुकिंग पूर्ण</span>
+        </h3>
+        <span class="badge badge-success">
+            <span class="lang-en">Checked Out</span>
+            <span class="lang-hi">चेक-आउट</span>
+        </span>
+    </div>
+    <div class="booking-summary-readonly">
+        <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+            <div>
+                <div class="fs-sm text-muted">
+                    <span class="lang-en">Guest</span><span class="lang-hi">अतिथि</span>
+                </div>
+                <div class="fw-semibold">{{ booking.guest_name }}</div>
+            </div>
+            <div>
+                <div class="fs-sm text-muted">
+                    <span class="lang-en">Room</span><span class="lang-hi">कमरा</span>
+                </div>
+                <div class="fw-semibold">{{ booking.room.room_number }}</div>
+            </div>
+            <div>
+                <div class="fs-sm text-muted">
+                    <span class="lang-en">Check-in</span><span class="lang-hi">चेक-इन</span>
+                </div>
+                <div class="fw-semibold" id="co-checkin"></div>
+            </div>
+        </div>
+        <div class="mt-2 d-flex gap-2">
+            {% if booking.bill_id %}
+            <a href="/billing/receipt/{{ booking.bill_id }}/" class="btn btn-primary">
+                <span class="lang-en">View Receipt</span>
+                <span class="lang-hi">रसीद देखें</span>
+            </a>
+            {% endif %}
+            <a href="/rooms/" class="btn btn-outline">
+                <span class="lang-en">Back to Rooms</span>
+                <span class="lang-hi">कमरों पर वापस</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- ====== Active Booking Layout ====== -->
+<div class="booking-detail-layout">
+    <!-- Left Column: Guest + Room + Food -->
+    <div class="booking-detail-main">
+
+        <!-- Section 1: Guest Information -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Guest Information</span>
+                    <span class="lang-hi">अतिथि जानकारी</span>
+                </h3>
+                {% if is_admin %}
+                <button class="btn btn-outline btn-sm" onclick="BookingDetail.openEditGuestModal()">
+                    <span class="lang-en">Edit</span>
+                    <span class="lang-hi">संपादन</span>
+                </button>
+                {% endif %}
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group mb-0">
+                    <label class="fs-sm text-muted">
+                        <span class="lang-en">Guest Name</span><span class="lang-hi">अतिथि का नाम</span>
+                    </label>
+                    <div class="fw-semibold" id="guest-name">{{ booking.guest_name }}</div>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="fs-sm text-muted">
+                        <span class="lang-en">Aadhaar Number</span><span class="lang-hi">आधार नंबर</span>
+                    </label>
+                    <div class="fw-semibold" id="guest-aadhaar">{{ booking.guest_aadhaar }}</div>
+                </div>
+            </div>
+            <div class="form-row mt-2" style="grid-template-columns:1fr 1fr">
+                <div class="form-group mb-0">
+                    <label class="fs-sm text-muted">
+                        <span class="lang-en">Phone</span><span class="lang-hi">फ़ोन</span>
+                    </label>
+                    <div class="fw-semibold" id="guest-phone">{{ booking.guest_phone }}</div>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="fs-sm text-muted">
+                        <span class="lang-en">Address</span><span class="lang-hi">पता</span>
+                    </label>
+                    <div id="guest-address">{{ booking.guest_address|default:"—" }}</div>
+                </div>
+            </div>
+            {% if booking.notes %}
+            <div class="mt-2">
+                <label class="fs-sm text-muted">
+                    <span class="lang-en">Notes</span><span class="lang-hi">टिप्पणियाँ</span>
+                </label>
+                <div id="guest-notes">{{ booking.notes }}</div>
+            </div>
+            {% endif %}
+
+            <!-- GSTIN Section -->
+            <div class="mt-2" style="padding-top:12px;border-top:1px solid var(--border-light)">
+                <div class="d-flex align-center gap-1">
+                    <div class="form-check mb-0">
+                        <input type="checkbox" id="gstin-enabled"
+                               {% if booking.has_gstin %}checked{% endif %}>
+                        <label for="gstin-enabled" style="margin:0;font-weight:600;font-size:0.85rem">
+                            <span class="lang-en">GSTIN</span>
+                            <span class="lang-hi">GSTIN</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="gstin-section" style="{% if not booking.has_gstin %}display:none{% endif %}">
+                    <div class="d-flex align-center gap-1 mt-1">
+                        <input type="text" id="gstin-number" class="form-control"
+                               style="max-width:280px" maxlength="15"
+                               value="{{ booking.gstin_number|default:'' }}"
+                               placeholder='{% translate "Enter GSTIN" %}'>
+                        <button class="btn btn-primary btn-sm" onclick="BookingDetail.saveGstin()">
+                            <span class="lang-en">Save</span><span class="lang-hi">सहेजें</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Room Charges -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Room Charges</span>
+                    <span class="lang-hi">कमरा शुल्क</span>
+                </h3>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr 1fr 1fr">
+                <div>
+                    <div class="fs-sm text-muted">
+                        <span class="lang-en">Room</span><span class="lang-hi">कमरा</span>
+                    </div>
+                    <div class="fw-semibold">{{ booking.room.room_number }} ({% if current_language == 'hi' %}{{ booking.room.room_type.name_hi|default:booking.room.room_type.name_en }}{% else %}{{ booking.room.room_type.name_en }}{% endif %})</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted">
+                        <span class="lang-en">Check-in</span><span class="lang-hi">चेक-इन</span>
+                    </div>
+                    <div class="fw-semibold" id="room-checkin"></div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted">
+                        <span class="lang-en">Nights</span><span class="lang-hi">रातें</span>
+                    </div>
+                    <div class="fw-bold text-primary" id="room-nights">0</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted">
+                        <span class="lang-en">Rate</span><span class="lang-hi">दर</span>
+                    </div>
+                    <div class="fw-semibold" id="room-rate"></div>
+                </div>
+            </div>
+            <div class="mt-2" style="padding-top:12px;border-top:1px solid var(--border-light)">
+                <div class="d-flex justify-between align-center">
+                    <span class="fw-semibold">
+                        <span class="lang-en">Room Total</span>
+                        <span class="lang-hi">कमरा कुल</span>
+                    </span>
+                    <span class="fw-bold text-primary" style="font-size:1.1rem" id="room-total"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Food Orders -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Food Orders</span>
+                    <span class="lang-hi">खाना ऑर्डर</span>
+                </h3>
+                <button class="btn btn-primary btn-sm" onclick="BookingDetail.openFoodModal()">
+                    <span class="lang-en">+ Add Food Order</span>
+                    <span class="lang-hi">+ खाना ऑर्डर जोड़ें</span>
+                </button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                <span class="lang-en">Item</span>
+                                <span class="lang-hi">आइटम</span>
+                            </th>
+                            <th>
+                                <span class="lang-en">Qty</span>
+                                <span class="lang-hi">मात्रा</span>
+                            </th>
+                            <th>
+                                <span class="lang-en">Price</span>
+                                <span class="lang-hi">मूल्य</span>
+                            </th>
+                            <th>
+                                <span class="lang-en">Total</span>
+                                <span class="lang-hi">कुल</span>
+                            </th>
+                            <th>
+                                <span class="lang-en">Ordered At</span>
+                                <span class="lang-hi">ऑर्डर समय</span>
+                            </th>
+                            <th>
+                                <span class="lang-en">Actions</span>
+                                <span class="lang-hi">कार्रवाई</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="food-orders-body">
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-2 d-flex justify-between align-center" style="padding-top:12px;border-top:1px solid var(--border-light)">
+                <span class="fw-semibold">
+                    <span class="lang-en">Food Total</span>
+                    <span class="lang-hi">खाना कुल</span>
+                </span>
+                <span class="fw-bold text-primary" style="font-size:1.1rem" id="food-total"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Bill Summary (sticky) -->
+    <div class="booking-detail-sidebar">
+        <div class="card" style="position:sticky;top:24px;">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Bill Summary</span>
+                    <span class="lang-hi">बिल सारांश</span>
+                </h3>
+            </div>
+
+            <div class="bill-summary">
+                <div class="line">
+                    <span>
+                        <span class="lang-en">Room Charges</span>
+                        <span class="lang-hi">कमरा शुल्क</span>
+                    </span>
+                    <span id="summary-room">₹0.00</span>
+                </div>
+                <div class="line">
+                    <span>
+                        <span class="lang-en">Food Charges</span>
+                        <span class="lang-hi">खाना शुल्क</span>
+                    </span>
+                    <span id="summary-food">₹0.00</span>
+                </div>
+                <div class="line">
+                    <span><span class="lang-en">Advance paid</span><span class="lang-hi">अग्रिम भुगतान</span></span>
+                    <span>₹{{ booking.advance_paid }}</span>
+                </div>
+                <div class="line">
+                    <span>
+                        <span class="lang-en">Subtotal</span>
+                        <span class="lang-hi">उप-योग</span>
+                    </span>
+                    <span class="fw-bold" id="summary-subtotal">₹0.00</span>
+                </div>
+                <div class="line" id="summary-gst-line" style="display:none">
+                    <span>
+                        <span class="lang-en">GST</span>
+                        <span class="lang-hi">GST</span>
+                        (<span id="summary-gst-pct">0</span>%)
+                    </span>
+                    <span id="summary-gst-amount">₹0.00</span>
+                </div>
+                <div class="line total">
+                    <span>
+                        <span class="lang-en">Grand Total</span>
+                        <span class="lang-hi">कुल योग</span>
+                    </span>
+                    <span id="summary-grand-total">₹0.00</span>
+                </div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border-light);margin:16px 0">
+
+            <!-- GST Rate Selector -->
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">GST Rate</span>
+                    <span class="lang-hi">GST दर</span>
+                </label>
+                <select id="checkout-gst-rate" class="form-control">
+                    <option value="">
+                        {% translate "No GST" %}
+                    </option>
+                    {% for rate in gst_rates %}
+                    <option value="{{ rate.id }}" data-pct="{{ rate.percentage }}">
+                        {{ rate.name }} ({{ rate.percentage }}%)
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Language Selector -->
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Bill Language</span>
+                    <span class="lang-hi">बिल भाषा</span>
+                </label>
+                <select id="checkout-language" class="form-control">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+            </div>
+
+            <!-- Checkout Button -->
+            <button class="btn btn-secondary btn-lg w-100 mt-2" id="btn-checkout"
+                    onclick="BookingDetail.checkout()">
+                <span class="lang-en">Generate Bill & Checkout</span>
+                <span class="lang-hi">बिल बनाएं और चेक-आउट</span>
+            </button>
+
+            <!-- Cancel Booking -->
+            <button class="btn btn-danger btn-sm w-100 mt-2" onclick="BookingDetail.cancelBooking()">
+                <span class="lang-en">Cancel Booking</span>
+                <span class="lang-hi">बुकिंग रद्द करें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Guest Info Modal (Admin) -->
+{% if is_admin %}
+<div id="modal-edit-guest" class="modal-overlay">
+    <div class="modal" style="max-width:520px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Edit Guest Information</span>
+                <span class="lang-hi">अतिथि जानकारी संपादित करें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-edit-guest')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Guest Name *</span>
+                    <span class="lang-hi">अतिथि का नाम *</span>
+                </label>
+                <input type="text" id="edit-guest-name" class="form-control"
+                       value="{{ booking.guest_name }}">
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Aadhaar *</span>
+                        <span class="lang-hi">आधार *</span>
+                    </label>
+                    <input type="text" id="edit-guest-aadhaar" class="form-control"
+                           value="{{ booking.guest_aadhaar }}" maxlength="12">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Phone *</span>
+                        <span class="lang-hi">फ़ोन *</span>
+                    </label>
+                    <input type="text" id="edit-guest-phone" class="form-control"
+                           value="{{ booking.guest_phone }}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Address</span>
+                    <span class="lang-hi">पता</span>
+                </label>
+                <textarea id="edit-guest-address" class="form-control" rows="2">{{ booking.guest_address|default:"" }}</textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Notes</span>
+                    <span class="lang-hi">टिप्पणियाँ</span>
+                </label>
+                <textarea id="edit-guest-notes" class="form-control" rows="2">{{ booking.notes|default:"" }}</textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-edit-guest')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-save-guest" onclick="BookingDetail.saveGuest()">
+                <span class="lang-en">Save</span>
+                <span class="lang-hi">सहेजें</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Add Food Order Modal -->
+<div id="modal-food-order" class="modal-overlay">
+    <div class="modal" style="max-width:680px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Add Food Order</span>
+                <span class="lang-hi">खाना ऑर्डर जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-food-order')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Menu Browser -->
+            <div class="filter-bar" style="margin-bottom:12px">
+                <select id="food-filter-category" class="form-control" style="max-width:180px">
+                    <option value="">{% translate "All Categories" %}</option>
+                </select>
+                <div class="veg-filter">
+                    <button class="active" data-veg="">
+                        <span class="lang-en">All</span><span class="lang-hi">सभी</span>
+                    </button>
+                    <button data-veg="true">🟢
+                        <span class="lang-en">Veg</span><span class="lang-hi">शाकाहारी</span>
+                    </button>
+                    <button data-veg="false">🔴
+                        <span class="lang-en">Non-Veg</span><span class="lang-hi">मांसाहारी</span>
+                    </button>
+                </div>
+                <input type="text" id="food-filter-search" class="form-control search-input"
+                       placeholder='{% translate "Search menu..." %}'>
+            </div>
+            <div id="food-menu-grid" class="menu-grid" style="max-height:340px;overflow-y:auto">
+                <div class="empty-state" style="grid-column:1/-1">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+
+            <!-- Selected Item -->
+            <div id="food-selected-item" class="mt-2" style="display:none;padding:12px;background:var(--bg);border-radius:var(--radius)">
+                <div class="d-flex align-center justify-between gap-2">
+                    <div>
+                        <div class="fw-semibold" id="food-sel-name"></div>
+                        <div class="text-primary fw-bold" id="food-sel-price"></div>
+                    </div>
+                    <div class="d-flex align-center gap-1">
+                        <label class="fs-sm fw-semibold" style="margin:0">
+                            <span class="lang-en">Qty:</span><span class="lang-hi">मात्रा:</span>
+                        </label>
+                        <input type="number" id="food-sel-qty" class="form-control"
+                               style="width:70px" value="1" min="1">
+                    </div>
+                </div>
+                <div class="form-group mt-1 mb-0">
+                    <input type="text" id="food-sel-notes" class="form-control"
+                           placeholder='{% translate "Notes (optional)" %}'>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-food-order')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-add-food" onclick="BookingDetail.addFoodOrder()" disabled>
+                <span class="lang-en">Add Order</span>
+                <span class="lang-hi">ऑर्डर जोड़ें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endif %} {# end active booking #}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var BOOKING_ID = {{ booking.id }};
+    var BOOKING_STATUS = '{{ booking.status }}';
+
+    // ---- Data from Django context ----
+    var foodOrders = [
+        {% for fo in food_orders %}
+        {
+            id: {{ fo.id }},
+            item_name_en: '{{ fo.item_name_en|escapejs }}',
+            item_name_hi: '{{ fo.item_name_hi|escapejs }}',
+            quantity: {{ fo.quantity }},
+            price: {{ fo.price }},
+            total: {{ fo.total }},
+            ordered_at: '{{ fo.ordered_at|date:"c" }}',
+            notes: '{{ fo.notes|escapejs }}'
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    var roomTotal = {{ room_total|default:"0" }};
+    var foodTotal = {{ food_total|default:"0" }};
+
+    // ---- Menu data for food modal ----
+    var allMenuItems = [];
+    var allMenuCategories = [];
+    var selectedMenuItem = null;
+
+    // ---- Initialize display values ----
+    function initDisplay() {
+        var checkInStr = '{{ booking.check_in|date:"c" }}';
+        if (document.getElementById('room-checkin')) {
+            document.getElementById('room-checkin').textContent = H.formatDateTime(checkInStr);
+        }
+        if (document.getElementById('co-checkin')) {
+            document.getElementById('co-checkin').textContent = H.formatDateTime(checkInStr);
+        }
+
+        var nights = {{ nights }};
+        if (document.getElementById('room-nights')) {
+            document.getElementById('room-nights').textContent = nights;
+        }
+
+        var pricePerNight = {{ booking.price_per_night|default:"0" }};
+        if (document.getElementById('room-rate')) {
+            document.getElementById('room-rate').textContent = H.formatCurrency(pricePerNight) + ' / ' + gettext('night');
+        }
+        if (document.getElementById('room-total')) {
+            document.getElementById('room-total').textContent = H.formatCurrency(roomTotal);
+        }
+
+        renderFoodOrders();
+        calcSummary();
+    }
+
+    // ---- Render Food Orders ----
+    function renderFoodOrders() {
+        var tbody = document.getElementById('food-orders-body');
+        if (!tbody) return;
+
+        if (foodOrders.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="6" class="text-center text-muted" style="padding:24px">' +
+                '<span class="lang-en">No food orders yet</span>' +
+                '<span class="lang-hi">अभी तक कोई खाना ऑर्डर नहीं</span></td></tr>';
+            if (document.getElementById('food-total')) {
+                document.getElementById('food-total').textContent = H.formatCurrency(0);
+            }
+            return;
+        }
+
+        var html = '';
+        var total = 0;
+        foodOrders.forEach(function (fo) {
+            total += fo.total;
+            html +=
+                '<tr>' +
+                '<td>' +
+                '<span class="lang-en">' + H.escapeHtml(fo.item_name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(fo.item_name_hi || fo.item_name_en) + '</span>' +
+                '</td>' +
+                '<td>' + fo.quantity + '</td>' +
+                '<td>' + H.formatCurrency(fo.price) + '</td>' +
+                '<td class="fw-bold">' + H.formatCurrency(fo.total) + '</td>' +
+                '<td class="fs-sm">' + H.formatDateTime(fo.ordered_at) + '</td>' +
+                '<td>' +
+                '<button class="btn btn-danger btn-sm" onclick="BookingDetail.deleteFoodOrder(' + fo.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>") +
+                '</button>' +
+                '</td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+        foodTotal = total;
+        if (document.getElementById('food-total')) {
+            document.getElementById('food-total').textContent = H.formatCurrency(foodTotal);
+        }
+    }
+
+    // ---- Calculate Bill Summary ----
+    function calcSummary() {
+        var subtotal = roomTotal + foodTotal;
+        var gstSelect = document.getElementById('checkout-gst-rate');
+        var gstPct = 0;
+        var gstAmt = 0;
+
+        if (gstSelect) {
+            var opt = gstSelect.selectedOptions[0];
+            if (opt && opt.value) {
+                gstPct = parseFloat(opt.getAttribute('data-pct')) || 0;
+            }
+            gstAmt = subtotal * gstPct / 100;
+        }
+
+        var el = function (id) { return document.getElementById(id); };
+        if (el('summary-room')) el('summary-room').textContent = H.formatCurrency(roomTotal);
+        if (el('summary-food')) el('summary-food').textContent = H.formatCurrency(foodTotal);
+        if (el('summary-subtotal')) el('summary-subtotal').textContent = H.formatCurrency(subtotal);
+
+        if (el('summary-gst-line')) {
+            el('summary-gst-line').style.display = gstPct > 0 ? '' : 'none';
+        }
+        if (el('summary-gst-pct')) el('summary-gst-pct').textContent = gstPct;
+        if (el('summary-gst-amount')) el('summary-gst-amount').textContent = H.formatCurrency(gstAmt);
+        if (el('summary-grand-total')) el('summary-grand-total').textContent = H.formatCurrency(subtotal + gstAmt);
+    }
+
+    // ---- GSTIN Toggle ----
+    var gstinCheckbox = document.getElementById('gstin-enabled');
+    if (gstinCheckbox) {
+        gstinCheckbox.addEventListener('change', function () {
+            document.getElementById('gstin-section').style.display = this.checked ? '' : 'none';
+        });
+    }
+
+    // ---- Save GSTIN ----
+    function saveGstin() {
+        var hasGstin = document.getElementById('gstin-enabled').checked;
+        var gstinNumber = document.getElementById('gstin-number').value.trim();
+        H.apiCall('/api/room-booking/' + BOOKING_ID + '/update/', 'POST', {
+            has_gstin: hasGstin,
+            gstin_number: gstinNumber
+        })
+        .then(function (resp) {
+            if (resp.success) {
+                H.showToast(gettext('GSTIN updated'), 'success');
+            } else {
+                H.showToast(resp.error || gettext('Failed to update GSTIN'), 'error');
+            }
+        })
+        .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+    }
+
+    // ---- Edit Guest (Admin) ----
+    function openEditGuestModal() {
+        H.openModal('modal-edit-guest');
+    }
+
+    function saveGuest() {
+        var nameEl = document.getElementById('edit-guest-name');
+        var aadhaarEl = document.getElementById('edit-guest-aadhaar');
+        var phoneEl = document.getElementById('edit-guest-phone');
+
+        var valid = true;
+        if (!H.validateRequired(nameEl)) valid = false;
+        if (!H.validateRequired(aadhaarEl)) valid = false;
+        if (!H.validateRequired(phoneEl)) valid = false;
+        if (!valid) return;
+
+        var btn = document.getElementById('btn-save-guest');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/room-booking/' + BOOKING_ID + '/update/', 'POST', {
+            guest_name: nameEl.value.trim(),
+            guest_aadhaar: aadhaarEl.value.trim(),
+            guest_phone: phoneEl.value.trim(),
+            guest_address: document.getElementById('edit-guest-address').value.trim(),
+            notes: document.getElementById('edit-guest-notes').value.trim()
+        })
+        .then(function (resp) {
+            if (resp.success) {
+                H.showToast(gettext('Guest info updated'), 'success');
+                H.closeModal('modal-edit-guest');
+                // Update display
+                document.getElementById('guest-name').textContent = nameEl.value.trim();
+                document.getElementById('guest-aadhaar').textContent = aadhaarEl.value.trim();
+                document.getElementById('guest-phone').textContent = phoneEl.value.trim();
+                document.getElementById('guest-address').textContent = document.getElementById('edit-guest-address').value.trim() || '—';
+            } else {
+                H.showToast(resp.error || gettext('Failed to update'), 'error');
+            }
+        })
+        .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+        .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Save") + "</span>" + "<span class=\"lang-hi\">" + "सहेजें" + "</span>");
+        });
+    }
+
+    // ---- Food Order Modal ----
+    function openFoodModal() {
+        selectedMenuItem = null;
+        document.getElementById('food-selected-item').style.display = 'none';
+        document.getElementById('btn-add-food').disabled = true;
+
+        if (allMenuItems.length === 0) {
+            loadMenu();
+        } else {
+            renderFoodMenu();
+        }
+        H.openModal('modal-food-order');
+    }
+
+    function loadMenu() {
+        H.apiCall('/api/menu/')
+            .then(function (data) {
+                allMenuItems = data.items || [];
+                allMenuCategories = data.categories || [];
+                populateFoodCategoryFilter();
+                renderFoodMenu();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load menu'), 'error'); });
+    }
+
+    function populateFoodCategoryFilter() {
+        var sel = document.getElementById('food-filter-category');
+        sel.innerHTML = ("<option value=\"\">" + gettext("All Categories") + "</option>");
+        allMenuCategories.forEach(function (c) {
+            if (!c.is_active) return;
+            var name = H.getLocalizedName(c);
+            sel.innerHTML += '<option value="' + c.id + '">' + H.escapeHtml(name) + '</option>';
+        });
+    }
+
+    function renderFoodMenu() {
+        var catId = document.getElementById('food-filter-category').value;
+        var search = document.getElementById('food-filter-search').value.toLowerCase().trim();
+        var vegFilter = document.querySelector('#modal-food-order .veg-filter button.active');
+        var vegVal = vegFilter ? vegFilter.getAttribute('data-veg') : '';
+
+        var filtered = allMenuItems.filter(function (item) {
+            if (!item.is_orderable) return false;
+            if (catId && String(item.category_id) !== catId) return false;
+            if (vegVal === 'true' && !item.is_veg) return false;
+            if (vegVal === 'false' && item.is_veg) return false;
+            if (search) {
+                var hay = (item.name_en + ' ' + item.name_hi + ' ' + (item.description_en || '')).toLowerCase();
+                if (hay.indexOf(search) === -1) return false;
+            }
+            return true;
+        });
+
+        var grid = document.getElementById('food-menu-grid');
+        if (filtered.length === 0) {
+            grid.innerHTML =
+                '<div class="empty-state" style="grid-column:1/-1;padding:24px">' +
+                '<div class="icon">🍽️</div>' +
+                ("<p>" + "<span class=\"lang-en\">" + gettext("No items found") + "</span>") +
+                '<span class="lang-hi">कोई आइटम नहीं मिला</span></p></div>';
+            return;
+        }
+
+        var html = '';
+        filtered.forEach(function (item) {
+            var vegClass = item.is_veg ? '' : ' non-veg';
+            html +=
+                '<div class="menu-card clickable" onclick="BookingDetail.selectFoodItem(' + item.id + ')">' +
+                '<div class="menu-card-top">' +
+                '<div class="item-name">' +
+                '<span class="lang-en">' + H.escapeHtml(item.name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(item.name_hi || item.name_en) + '</span>' +
+                '</div>' +
+                '<span class="veg-badge' + vegClass + '"></span>' +
+                '</div>' +
+                '<div class="item-price">' + H.formatCurrency(item.price) + '</div>' +
+                '</div>';
+        });
+        grid.innerHTML = html;
+    }
+
+    function selectFoodItem(itemId) {
+        selectedMenuItem = allMenuItems.find(function (m) { return m.id === itemId; });
+        if (!selectedMenuItem) return;
+
+        document.getElementById('food-sel-name').innerHTML =
+            '<span class="lang-en">' + H.escapeHtml(selectedMenuItem.name_en) + '</span>' +
+            '<span class="lang-hi">' + H.escapeHtml(selectedMenuItem.name_hi || selectedMenuItem.name_en) + '</span>';
+        document.getElementById('food-sel-price').textContent = H.formatCurrency(selectedMenuItem.price);
+        document.getElementById('food-sel-qty').value = 1;
+        document.getElementById('food-sel-notes').value = '';
+        document.getElementById('food-selected-item').style.display = '';
+        document.getElementById('btn-add-food').disabled = false;
+    }
+
+    function addFoodOrder() {
+        if (!selectedMenuItem) return;
+        var qty = parseInt(document.getElementById('food-sel-qty').value) || 1;
+        var notes = document.getElementById('food-sel-notes').value.trim();
+
+        var btn = document.getElementById('btn-add-food');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/room-booking/' + BOOKING_ID + '/food-order/', 'POST', {
+            menu_item_id: selectedMenuItem.id,
+            quantity: qty,
+            notes: notes
+        })
+        .then(function (resp) {
+            if (resp.success) {
+                H.showToast(gettext('Food order added!'), 'success');
+                // Add to local list
+                foodOrders.push({
+                    id: resp.food_order_id,
+                    item_name_en: selectedMenuItem.name_en,
+                    item_name_hi: selectedMenuItem.name_hi || selectedMenuItem.name_en,
+                    quantity: qty,
+                    price: selectedMenuItem.price,
+                    total: selectedMenuItem.price * qty,
+                    ordered_at: new Date().toISOString(),
+                    notes: notes
+                });
+                renderFoodOrders();
+                calcSummary();
+                H.closeModal('modal-food-order');
+            } else {
+                H.showToast(resp.error || gettext('Failed to add food order'), 'error');
+            }
+        })
+        .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+        .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Add Order") + "</span>" + "<span class=\"lang-hi\">" + "ऑर्डर जोड़ें" + "</span>");
+        });
+    }
+
+    function deleteFoodOrder(foodId) {
+        H.confirmAction(gettext('Delete this food order?'), function () {
+            H.apiCall('/api/room-booking/' + BOOKING_ID + '/food-order/' + foodId + '/delete/', 'POST')
+                .then(function (resp) {
+                    if (resp.success) {
+                        H.showToast(gettext('Food order deleted'), 'success');
+                        foodOrders = foodOrders.filter(function (fo) { return fo.id !== foodId; });
+                        renderFoodOrders();
+                        calcSummary();
+                    } else {
+                        H.showToast(resp.error || gettext('Failed to delete'), 'error');
+                    }
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    }
+
+    // ---- Checkout ----
+    function checkout() {
+        H.confirmAction(gettext('Generate bill and checkout?'), function () {
+            var btn = document.getElementById('btn-checkout');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span>';
+
+            var gstSelect = document.getElementById('checkout-gst-rate');
+            var gstRateId = gstSelect.value ? parseInt(gstSelect.value) : null;
+
+            H.apiCall('/api/room-booking/' + BOOKING_ID + '/checkout/', 'POST', {
+                gst_rate_id: gstRateId,
+                language: document.getElementById('checkout-language').value
+            })
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Checkout successful! Bill generated.'), 'success');
+                    if (resp.bill_id) {
+                        H.printReceipt(resp.bill_id);
+                    }
+                    setTimeout(function () {
+                        window.location.href = '/rooms/';
+                    }, 1500);
+                } else {
+                    H.showToast(resp.error || gettext('Checkout failed'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Generate Bill & Checkout") + "</span>" + "<span class=\"lang-hi\">" + "बिल बनाएं और चेक-आउट" + "</span>");
+            });
+        });
+    }
+
+    // ---- Cancel Booking ----
+    function cancelBooking() {
+        H.confirmAction(gettext('Are you sure you want to cancel this booking?'), function () {
+            H.apiCall('/api/room-booking/' + BOOKING_ID + '/update/', 'POST', { status: 'cancelled' })
+                .then(function (resp) {
+                    if (resp.success) {
+                        H.showToast(gettext('Booking cancelled'), 'success');
+                        setTimeout(function () { window.location.href = '/rooms/'; }, 1000);
+                    } else {
+                        H.showToast(resp.error || gettext('Failed to cancel'), 'error');
+                    }
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    }
+
+    // ---- Food Modal Event Bindings ----
+    var foodCatFilter = document.getElementById('food-filter-category');
+    var foodSearch = document.getElementById('food-filter-search');
+    if (foodCatFilter) foodCatFilter.addEventListener('change', renderFoodMenu);
+    if (foodSearch) foodSearch.addEventListener('input', H.debounce(renderFoodMenu, 250));
+
+    document.querySelectorAll('#modal-food-order .veg-filter button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('#modal-food-order .veg-filter button').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            renderFoodMenu();
+        });
+    });
+
+    // GST rate change recalculates summary
+    var gstRateSelect = document.getElementById('checkout-gst-rate');
+    if (gstRateSelect) gstRateSelect.addEventListener('change', calcSummary);
+
+    // ---- Init ----
+    if (BOOKING_STATUS !== 'checked_out') {
+        initDisplay();
+    } else {
+        // Just set the check-in date display
+        var checkInStr = '{{ booking.check_in|date:"c" }}';
+        if (document.getElementById('co-checkin')) {
+            document.getElementById('co-checkin').textContent = H.formatDateTime(checkInStr);
+        }
+    }
+
+    // Public API
+    window.BookingDetail = {
+        openEditGuestModal: openEditGuestModal,
+        saveGuest: saveGuest,
+        saveGstin: saveGstin,
+        openFoodModal: openFoodModal,
+        selectFoodItem: selectFoodItem,
+        addFoodOrder: addFoodOrder,
+        deleteFoodOrder: deleteFoodOrder,
+        checkout: checkout,
+        cancelBooking: cancelBooking
+    };
+})();
+</script>
+{% endblock %}

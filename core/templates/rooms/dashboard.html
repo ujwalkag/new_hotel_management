@@ -1,0 +1,560 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Room Dashboard — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Room Dashboard</span>
+        <span class="lang-hi">कमरा डैशबोर्ड</span>
+    </h1>
+    <p>
+        <span class="lang-en">Visual overview of all rooms and their status</span>
+        <span class="lang-hi">सभी कमरों और उनकी स्थिति का दृश्य अवलोकन</span>
+    </p>
+</div>
+
+<!-- Summary Cards -->
+<div class="summary-cards" id="room-summary-cards">
+    <div class="summary-card">
+        <div class="icon-box primary">🏨</div>
+        <div class="info">
+            <h3 id="stat-total-rooms">0</h3>
+            <p>
+                <span class="lang-en">Total Rooms</span>
+                <span class="lang-hi">कुल कमरे</span>
+            </p>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="icon-box success">✅</div>
+        <div class="info">
+            <h3 id="stat-available">0</h3>
+            <p>
+                <span class="lang-en">Available</span>
+                <span class="lang-hi">उपलब्ध</span>
+            </p>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="icon-box danger">🔴</div>
+        <div class="info">
+            <h3 id="stat-booked">0</h3>
+            <p>
+                <span class="lang-en">Booked</span>
+                <span class="lang-hi">बुक</span>
+            </p>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="icon-box secondary">🔧</div>
+        <div class="info">
+            <h3 id="stat-maintenance">0</h3>
+            <p>
+                <span class="lang-en">Maintenance</span>
+                <span class="lang-hi">रखरखाव</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar & Admin Actions -->
+<div class="card">
+    <div class="filter-bar" style="margin-bottom:0">
+        <select id="filter-status" class="form-control" style="max-width:180px">
+            <option value="">
+                <span>{% translate "All Status" %}</span>
+            </option>
+            <option value="available">{% translate "Available" %}</option>
+            <option value="booked">{% translate "Booked" %}</option>
+            <option value="maintenance">{% translate "Maintenance" %}</option>
+        </select>
+        <select id="filter-type" class="form-control" style="max-width:200px">
+            <option value="">{% translate "All Room Types" %}</option>
+        </select>
+        <select id="filter-floor" class="form-control" style="max-width:160px">
+            <option value="">{% translate "All Floors" %}</option>
+        </select>
+        <div style="margin-left:auto; display:flex; gap:8px;">
+            {% if is_admin %}
+            <button class="btn btn-primary btn-sm" onclick="RoomDash.openAddRoomModal()">
+                <span class="lang-en">+ Add Room</span>
+                <span class="lang-hi">+ कमरा जोड़ें</span>
+            </button>
+            <a href="/rooms/types/" class="btn btn-outline btn-sm">
+                <span class="lang-en">Manage Room Types</span>
+                <span class="lang-hi">कमरा प्रकार प्रबंधन</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Room Grid -->
+<div id="room-grid" class="room-grid">
+    <div class="empty-state" style="grid-column:1/-1">
+        <div class="loading-spinner"></div>
+        <p class="mt-2">
+            <span class="lang-en">Loading rooms…</span>
+            <span class="lang-hi">कमरे लोड हो रहे हैं…</span>
+        </p>
+    </div>
+</div>
+
+<!-- Book Room Modal -->
+<div id="modal-book-room" class="modal-overlay">
+    <div class="modal" style="max-width:560px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Book Room</span>
+                <span class="lang-hi">कमरा बुक करें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-book-room')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Room Info Header -->
+            <div class="room-modal-info mb-2" id="book-room-info">
+                <!-- Filled by JS -->
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border-light);margin:12px 0">
+
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Guest Name *</span>
+                    <span class="lang-hi">अतिथि का नाम *</span>
+                </label>
+                <input type="text" id="book-guest-name" class="form-control"
+                       placeholder='{% translate "Guest Name" %}'>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Aadhaar Number *</span>
+                        <span class="lang-hi">आधार नंबर *</span>
+                    </label>
+                    <input type="text" id="book-aadhaar" class="form-control"
+                           placeholder='{% translate "12-digit Aadhaar" %}' maxlength="12"
+                           pattern="\d{12}" inputmode="numeric">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Phone *</span>
+                        <span class="lang-hi">फ़ोन *</span>
+                    </label>
+                    <input type="text" id="book-phone" class="form-control"
+                           placeholder='{% translate "Phone Number" %}' inputmode="tel">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Address</span>
+                    <span class="lang-hi">पता</span>
+                </label>
+                <textarea id="book-address" class="form-control" rows="2"
+                          placeholder='{% translate "Address (optional)" %}'></textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Notes</span>
+                    <span class="lang-hi">टिप्पणियाँ</span>
+                </label>
+                <textarea id="book-notes" class="form-control" rows="2"
+                          placeholder='{% translate "Additional notes..." %}'></textarea>
+            </div>
+            <div class="form-check mb-1">
+                <input type="checkbox" id="book-has-gstin">
+                <label for="book-has-gstin" style="margin:0;font-weight:600;font-size:0.85rem">
+                    <span class="lang-en">Has GSTIN</span>
+                    <span class="lang-hi">GSTIN है</span>
+                </label>
+            </div>
+            <div id="book-gstin-field" class="form-group" style="display:none">
+                <label>
+                    <span class="lang-en">GSTIN Number</span>
+                    <span class="lang-hi">GSTIN नंबर</span>
+                </label>
+                <input type="text" id="book-gstin" class="form-control"
+                       placeholder='{% translate "Enter GSTIN" %}' maxlength="15">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-book-room')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-book-room" onclick="RoomDash.bookRoom()">
+                <span class="lang-en">Book Room</span>
+                <span class="lang-hi">कमरा बुक करें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Room Modal (Admin) -->
+{% if is_admin %}
+<div id="modal-add-room" class="modal-overlay">
+    <div class="modal" style="max-width:440px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Add Room</span>
+                <span class="lang-hi">कमरा जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-add-room')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Room Number *</span>
+                    <span class="lang-hi">कमरा नंबर *</span>
+                </label>
+                <input type="text" id="add-room-number" class="form-control"
+                       placeholder="e.g. 101">
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Room Type *</span>
+                    <span class="lang-hi">कमरा प्रकार *</span>
+                </label>
+                <select id="add-room-type" class="form-control">
+                    <option value="">{% translate "Select Room Type" %}</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Floor *</span>
+                    <span class="lang-hi">मंज़िल *</span>
+                </label>
+                <input type="number" id="add-room-floor" class="form-control"
+                       placeholder="e.g. 1" min="0">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-add-room')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" onclick="RoomDash.addRoom()">
+                <span class="lang-en">Add Room</span>
+                <span class="lang-hi">कमरा जोड़ें</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var allRooms = [];
+    var roomTypes = [];
+    var selectedRoom = null;
+
+    // ---- Load Rooms ----
+    function loadRooms() {
+        H.apiCall('/api/rooms/')
+            .then(function (data) {
+                allRooms = data.rooms || [];
+                roomTypes = data.room_types || [];
+                extractFilters();
+                renderRooms();
+                updateSummary();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load rooms'), 'error'); });
+    }
+
+    // ---- Extract filter options ----
+    function extractFilters() {
+        var types = {};
+        roomTypes.forEach(function (t) { types[t.id] = t; });
+        var floors = {};
+        allRooms.forEach(function (r) {
+            if (r.room_type) {
+                types[r.room_type.id] = r.room_type;
+            }
+            if (r.floor !== undefined && r.floor !== null) {
+                floors[r.floor] = true;
+            }
+        });
+
+        roomTypes = Object.values(types);
+
+        var typeSel = document.getElementById('filter-type');
+        typeSel.innerHTML = ("<option value=\"\">" + gettext("All Room Types") + "</option>");
+        roomTypes.forEach(function (t) {
+            var name = H.getLocalizedName(t);
+            typeSel.innerHTML += '<option value="' + t.id + '">' + H.escapeHtml(name) + '</option>';
+        });
+
+        var floorSel = document.getElementById('filter-floor');
+        floorSel.innerHTML = ("<option value=\"\">" + gettext("All Floors") + "</option>");
+        Object.keys(floors).sort(function (a, b) { return a - b; }).forEach(function (f) {
+            floorSel.innerHTML += '<option value="' + f + '">' + gettext('Floor') + ' ' + f + '</option>';
+        });
+
+        // Also populate Add Room Type dropdown
+        var addTypeSel = document.getElementById('add-room-type');
+        if (addTypeSel) {
+            addTypeSel.innerHTML = ("<option value=\"\">" + gettext("Select Room Type") + "</option>");
+            roomTypes.forEach(function (t) {
+                var name = H.getLocalizedName(t);
+                addTypeSel.innerHTML += '<option value="' + t.id + '">' + H.escapeHtml(name) + '</option>';
+            });
+        }
+    }
+
+    // ---- Update summary cards ----
+    function updateSummary() {
+        var total = allRooms.length;
+        var available = 0, booked = 0, maintenance = 0;
+        allRooms.forEach(function (r) {
+            if (r.status === 'available') available++;
+            else if (r.status === 'booked') booked++;
+            else if (r.status === 'maintenance') maintenance++;
+        });
+        document.getElementById('stat-total-rooms').textContent = H.formatNumber(total);
+        document.getElementById('stat-available').textContent = H.formatNumber(available);
+        document.getElementById('stat-booked').textContent = H.formatNumber(booked);
+        document.getElementById('stat-maintenance').textContent = H.formatNumber(maintenance);
+    }
+
+    // ---- Render Room Grid ----
+    function renderRooms() {
+        var statusFilter = document.getElementById('filter-status').value;
+        var typeFilter = document.getElementById('filter-type').value;
+        var floorFilter = document.getElementById('filter-floor').value;
+
+        var filtered = allRooms.filter(function (r) {
+            if (statusFilter && r.status !== statusFilter) return false;
+            if (typeFilter && String(r.room_type.id) !== typeFilter) return false;
+            if (floorFilter && String(r.floor) !== floorFilter) return false;
+            return true;
+        });
+
+        var grid = document.getElementById('room-grid');
+        if (filtered.length === 0) {
+            grid.innerHTML =
+                '<div class="empty-state" style="grid-column:1/-1;padding:40px">' +
+                '<div class="icon">🏨</div>' +
+                '<p><span class="lang-en">No rooms found</span>' +
+                '<span class="lang-hi">कोई कमरा नहीं मिला</span></p></div>';
+            return;
+        }
+
+        var html = '';
+        filtered.forEach(function (room) {
+            var statusClass = 'room-status-' + room.status;
+            var dotClass = room.status === 'available' ? 'dot-available' :
+                           room.status === 'booked' ? 'dot-booked' : 'dot-maintenance';
+            var typeName = room.room_type ? H.getLocalizedName(room.room_type) : '';
+            var categoryBadge = room.room_type && room.room_type.room_category === 'ac'
+                ? ("<span class=\"room-category-badge ac-badge\">" + gettext("AC") + "</span>")
+                : ("<span class=\"room-category-badge nonac-badge\">" + gettext("Non-AC") + "</span>");
+            var price = room.room_type ? H.formatCurrency(room.room_type.price_per_night) : '';
+
+            var clickAction = '';
+            if (room.status === 'available') {
+                clickAction = 'onclick="RoomDash.openBookModal(' + room.id + ')"';
+            } else if (room.status === 'booked' && room.active_booking) {
+                clickAction = 'onclick="window.location.href=\'/rooms/booking/' + room.active_booking.id + '/\'"';
+            }
+
+            var bookingInfo = '';
+            if (room.status === 'booked' && room.active_booking) {
+                var ab = room.active_booking;
+                bookingInfo =
+                    '<div class="room-card-booking">' +
+                    '<div class="booking-guest">' +
+                    '<span class="lang-en">👤 ' + H.escapeHtml(ab.guest_name) + '</span>' +
+                    '<span class="lang-hi">👤 ' + H.escapeHtml(ab.guest_name) + '</span>' +
+                    '</div>' +
+                    '<div class="booking-detail-line">' +
+                    '<span class="lang-en">Check-in: ' + H.formatDate(ab.check_in) + '</span>' +
+                    '<span class="lang-hi">चेक-इन: ' + H.formatDate(ab.check_in) + '</span>' +
+                    '</div>' +
+                    '<div class="booking-detail-line">' +
+                    '<span class="lang-en">' + (ab.nights || 0) + ' night(s)</span>' +
+                    '<span class="lang-hi">' + (ab.nights || 0) + ' रात</span>' +
+                    '</div>' +
+                    '</div>';
+            }
+
+            html +=
+                '<div class="room-card ' + statusClass + '" ' + clickAction + '>' +
+                '<div class="room-card-header">' +
+                '<span class="room-number">' + H.escapeHtml(room.room_number) + '</span>' +
+                '<span class="room-status-dot ' + dotClass + '"></span>' +
+                '</div>' +
+                '<div class="room-card-type">' +
+                '<span>' + H.escapeHtml(typeName) + '</span> ' + categoryBadge +
+                '</div>' +
+                '<div class="room-card-price">' + price + ("<span class=\"per-night\">" + " / " + "<span class=\"lang-en\">" + gettext("night") + "</span>" + "<span class=\"lang-hi\">" + "रात" + "</span>" + "</span>" + "</div>") +
+                bookingInfo +
+                '</div>';
+        });
+        grid.innerHTML = html;
+    }
+
+    // ---- Open Book Modal ----
+    function openBookModal(roomId) {
+        selectedRoom = allRooms.find(function (r) { return r.id === roomId; });
+        if (!selectedRoom) return;
+
+        var typeName = selectedRoom.room_type ? H.getLocalizedName(selectedRoom.room_type) : '';
+        var categoryBadge = selectedRoom.room_type && selectedRoom.room_type.room_category === 'ac'
+            ? ("<span class=\"room-category-badge ac-badge\">" + gettext("AC") + "</span>")
+            : ("<span class=\"room-category-badge nonac-badge\">" + gettext("Non-AC") + "</span>");
+        var price = selectedRoom.room_type ? H.formatCurrency(selectedRoom.room_type.price_per_night) : '';
+
+        document.getElementById('book-room-info').innerHTML =
+            '<div class="d-flex align-center gap-2">' +
+            '<span class="room-number-lg">' + H.escapeHtml(selectedRoom.room_number) + '</span>' +
+            '<div>' +
+            '<div class="fw-semibold">' + H.escapeHtml(typeName) + ' ' + categoryBadge + '</div>' +
+            '<div class="text-primary fw-bold">' + price + (" / " + "<span class=\"lang-en\">" + gettext("night") + "</span>" + "<span class=\"lang-hi\">" + "रात" + "</span>" + "</div>") +
+            '</div>' +
+            '</div>';
+
+        // Clear form
+        document.getElementById('book-guest-name').value = '';
+        document.getElementById('book-aadhaar').value = '';
+        document.getElementById('book-phone').value = '';
+        document.getElementById('book-address').value = '';
+        document.getElementById('book-notes').value = '';
+        document.getElementById('book-has-gstin').checked = false;
+        document.getElementById('book-gstin-field').style.display = 'none';
+        document.getElementById('book-gstin').value = '';
+
+        // Clear validation
+        ['book-guest-name', 'book-aadhaar', 'book-phone'].forEach(function (id) {
+            H.clearValidation(document.getElementById(id));
+        });
+
+        H.openModal('modal-book-room');
+    }
+
+    // ---- Book Room ----
+    function bookRoom() {
+        var nameEl = document.getElementById('book-guest-name');
+        var aadhaarEl = document.getElementById('book-aadhaar');
+        var phoneEl = document.getElementById('book-phone');
+
+        var valid = true;
+        if (!H.validateRequired(nameEl)) valid = false;
+        if (!H.validateRequired(aadhaarEl)) valid = false;
+        if (!H.validateRequired(phoneEl)) valid = false;
+
+        // Aadhaar must be 12 digits
+        var aadhaarVal = aadhaarEl.value.trim();
+        if (aadhaarVal && !/^\d{12}$/.test(aadhaarVal)) {
+            aadhaarEl.classList.add('error');
+            H.showToast(gettext('Aadhaar must be 12 digits'), 'error');
+            valid = false;
+        }
+
+        if (!valid || !selectedRoom) return;
+
+        var btn = document.getElementById('btn-book-room');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        var hasGstin = document.getElementById('book-has-gstin').checked;
+        var payload = {
+            room_id: selectedRoom.id,
+            guest_name: nameEl.value.trim(),
+            guest_aadhaar: aadhaarVal,
+            guest_phone: phoneEl.value.trim(),
+            guest_address: document.getElementById('book-address').value.trim(),
+            notes: document.getElementById('book-notes').value.trim(),
+            has_gstin: hasGstin,
+            gstin_number: hasGstin ? document.getElementById('book-gstin').value.trim() : ''
+        };
+
+        H.apiCall('/api/room-booking/create/', 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(interpolate(gettext('Room %(number)s booked successfully!'), {number: selectedRoom.room_number}, true), 'success');
+                    H.closeModal('modal-book-room');
+                    loadRooms();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to book room'), 'error');
+                }
+            })
+            .catch(function (err) {
+                H.showToast(gettext('Error: ') + err.message, 'error');
+            })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Book Room") + "</span>" + "<span class=\"lang-hi\">" + "कमरा बुक करें" + "</span>");
+            });
+    }
+
+    // ---- Add Room (Admin) ----
+    function openAddRoomModal() {
+        var numEl = document.getElementById('add-room-number');
+        var typeEl = document.getElementById('add-room-type');
+        var floorEl = document.getElementById('add-room-floor');
+        if (numEl) numEl.value = '';
+        if (typeEl) typeEl.value = '';
+        if (floorEl) floorEl.value = '';
+        H.openModal('modal-add-room');
+    }
+
+    function addRoom() {
+        var numEl = document.getElementById('add-room-number');
+        var typeEl = document.getElementById('add-room-type');
+        var floorEl = document.getElementById('add-room-floor');
+
+        var valid = true;
+        if (!H.validateRequired(numEl)) valid = false;
+        if (!H.validateRequired(typeEl)) valid = false;
+        if (!H.validateRequired(floorEl)) valid = false;
+        if (!valid) return;
+
+        var payload = {
+            room_number: numEl.value.trim(),
+            room_type_id: parseInt(typeEl.value),
+            floor: floorEl.value.trim()
+        };
+
+        H.apiCall('/api/rooms/create/', 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(interpolate(gettext('Room %(number)s added!'), {number: payload.room_number}, true), 'success');
+                    H.closeModal('modal-add-room');
+                    loadRooms();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to add room'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+    }
+
+    // ---- Event Bindings ----
+    document.getElementById('filter-status').addEventListener('change', renderRooms);
+    document.getElementById('filter-type').addEventListener('change', renderRooms);
+    document.getElementById('filter-floor').addEventListener('change', renderRooms);
+
+    document.getElementById('book-has-gstin').addEventListener('change', function () {
+        document.getElementById('book-gstin-field').style.display = this.checked ? '' : 'none';
+    });
+
+    // ---- Init ----
+    loadRooms();
+
+    // Auto-refresh every 30 seconds
+    setInterval(loadRooms, 30000);
+
+    // Public API
+    window.RoomDash = {
+        openBookModal: openBookModal,
+        bookRoom: bookRoom,
+        openAddRoomModal: openAddRoomModal,
+        addRoom: addRoom
+    };
+})();
+</script>
+{% endblock %}

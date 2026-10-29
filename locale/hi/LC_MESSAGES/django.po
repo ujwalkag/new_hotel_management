@@ -1,0 +1,2263 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Hotel desktop\n"
+"Language: hi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid " each"
+msgstr " प्रति आइटम"
+
+#, python-format
+msgid "%(field)s does not refer to an existing record."
+msgstr "%(field)s का रिकॉर्ड मौजूद नहीं है।"
+
+#, python-format
+msgid "%(field)s is too long."
+msgstr "%(field)s बहुत लंबा है।"
+
+#, python-format
+msgid "%(field)s must be a list of at most 500 objects."
+msgstr "%(field)s में अधिकतम 500 ऑब्जेक्ट की सूची होनी चाहिए।"
+
+#, python-format
+msgid "%(field)s must be a positive integer."
+msgstr "%(field)s एक धनात्मक पूर्णांक होना चाहिए।"
+
+#, python-format
+msgid "%(field)s must be a valid amount."
+msgstr "%(field)s में मान्य राशि दर्ज करें।"
+
+#, python-format
+msgid "%(field)s must be an ISO date string."
+msgstr "%(field)s में वर्ष-महीना-दिन प्रारूप में मान्य तिथि दर्ज करें।"
+
+#, python-format
+msgid "%(field)s must be an integer between %(minimum)s and 100000."
+msgstr "%(field)s %(minimum)s से 100000 के बीच पूर्णांक होना चाहिए।"
+
+#, python-format
+msgid ""
+"%(field)s must be nonnegative, finite, within range and have at most 2 "
+"decimals."
+msgstr ""
+"%(field)s शून्य या अधिक, सीमित और अनुमत सीमा में होना चाहिए; अधिकतम 2 दशमलव "
+"अंक रखें।"
+
+#, python-format
+msgid "%(field)s must be text."
+msgstr "%(field)s में पाठ दर्ज करें।"
+
+#, python-format
+msgid "%(field)s must be true or false."
+msgstr "%(field)s का मान सही या गलत होना चाहिए।"
+
+#, python-format
+msgid "%(role)s PIN updated."
+msgstr "%(role)s का पिन बदल दिया गया।"
+
+msgid "+ Add"
+msgstr "+ जोड़ें"
+
+msgid "+ Add Accessories"
+msgstr "+ सामग्री जोड़ें"
+
+msgid "+ Add Accessory"
+msgstr "+ सामग्री जोड़ें"
+
+msgid "+ Add Food Order"
+msgstr "+ खाना ऑर्डर जोड़ें"
+
+msgid "+ Add Hall"
+msgstr "+ हॉल जोड़ें"
+
+msgid "+ Add Menu Items"
+msgstr "+ मेनू आइटम जोड़ें"
+
+msgid "+ Add Reservation"
+msgstr "+ आरक्षण जोड़ें"
+
+msgid "+ Add Room"
+msgstr "+ कमरा जोड़ें"
+
+msgid "+ Add Room Type"
+msgstr "+ कमरा प्रकार जोड़ें"
+
+msgid "+ New Party Booking"
+msgstr "+ नई पार्टी बुकिंग"
+
+msgid "1. Booking Type"
+msgstr "1. बुकिंग प्रकार"
+
+msgid "12-digit Aadhaar"
+msgstr "12 अंकों का आधार"
+
+msgid "2. Customer Information"
+msgstr "2. ग्राहक जानकारी"
+
+msgid "3. Hall Selection"
+msgstr "3. हॉल चयन"
+
+msgid "4 digits"
+msgstr "4 अंक"
+
+msgid "A request is already running in this conversation. Please wait."
+msgstr "इस बातचीत में एक अनुरोध पहले से चल रहा है। कृपया प्रतीक्षा करें।"
+
+msgid "AC"
+msgstr "वातानुकूलित"
+
+msgid "Aadhaar *"
+msgstr "आधार *"
+
+msgid "Aadhaar Number"
+msgstr "आधार नंबर"
+
+msgid "Aadhaar Number *"
+msgstr "आधार नंबर *"
+
+msgid "Aadhaar must be 12 digits"
+msgstr "आधार संख्या 12 अंकों की होनी चाहिए"
+
+msgid "Aadhaar must contain 12 digits (format check only)."
+msgstr "आधार संख्या 12 अंकों की होनी चाहिए (केवल प्रारूप की जाँच)।"
+
+msgid "Accessories"
+msgstr "सामग्री"
+
+msgid "Accessories Subtotal"
+msgstr "सामग्री उप-योग"
+
+msgid "Accessories Total"
+msgstr "सामग्री कुल"
+
+msgid "Accessories added!"
+msgstr "सामग्री जोड़ दी गई!"
+
+msgid "Accessory"
+msgstr "सामग्री"
+
+msgid "Accessory created!"
+msgstr "सामग्री बनाई गई!"
+
+msgid "Accessory deleted"
+msgstr "सामग्री हटा दी गई"
+
+msgid "Accessory is missing or inactive."
+msgstr "सामग्री नहीं मिली या निष्क्रिय है।"
+
+msgid "Accessory updated!"
+msgstr "सामग्री अपडेट की गई!"
+
+msgid "Actions"
+msgstr "कार्रवाइयाँ"
+
+msgid "Active"
+msgstr "सक्रिय"
+
+msgid "Active Orders"
+msgstr "सक्रिय ऑर्डर"
+
+msgid "Add"
+msgstr "जोड़ें"
+
+msgid "Add Accessories"
+msgstr "सामग्री जोड़ें"
+
+msgid "Add Accessory"
+msgstr "सामग्री जोड़ें"
+
+msgid "Add Category"
+msgstr "श्रेणी जोड़ें"
+
+msgid "Add Food Order"
+msgstr "खाना ऑर्डर जोड़ें"
+
+msgid "Add GST Rate"
+msgstr "GST दर जोड़ें"
+
+msgid "Add Hall"
+msgstr "हॉल जोड़ें"
+
+msgid "Add Item"
+msgstr "आइटम जोड़ें"
+
+msgid "Add Menu Item"
+msgstr "मेन्यू आइटम जोड़ें"
+
+msgid "Add Menu Items"
+msgstr "मेनू आइटम जोड़ें"
+
+msgid "Add Order"
+msgstr "ऑर्डर जोड़ें"
+
+msgid "Add Rate"
+msgstr "दर जोड़ें"
+
+msgid "Add Reservation"
+msgstr "आरक्षण जोड़ें"
+
+msgid "Add Room"
+msgstr "कमरा जोड़ें"
+
+msgid "Add Room Type"
+msgstr "कमरा प्रकार जोड़ें"
+
+msgid "Add Selected"
+msgstr "चुने हुए जोड़ें"
+
+msgid "Add items to the order first"
+msgstr "पहले ऑर्डर में आइटम जोड़ें"
+
+msgid "Add menu item"
+msgstr "मेन्यू आइटम जोड़ें"
+
+msgid "Add, edit and manage party accessories"
+msgstr "पार्टी सामग्री जोड़ें, संपादित करें और प्रबंधित करें"
+
+msgid "Add, edit and manage party halls"
+msgstr "पार्टी हॉल जोड़ें, संपादित करें और प्रबंधित करें"
+
+#, python-format
+msgid "Added: %(name)s"
+msgstr "जोड़ा गया: %(name)s"
+
+msgid "Additional notes..."
+msgstr "अतिरिक्त टिप्पणियाँ..."
+
+msgid "Address"
+msgstr "पता"
+
+msgid "Address (optional)"
+msgstr "पता (वैकल्पिक)"
+
+msgid "Admin"
+msgstr "प्रशासक"
+
+msgid "Admin PIN for full access • Staff PIN for billing & orders"
+msgstr "पूर्ण पहुँच के लिए प्रशासक पिन • बिलिंग और ऑर्डर के लिए कर्मचारी पिन"
+
+msgid "Admin access is required for changes."
+msgstr "बदलाव के लिए प्रशासक की अनुमति आवश्यक है।"
+
+msgid "Admin access is required to approve or reject changes."
+msgstr "बदलाव स्वीकार या अस्वीकार करने के लिए प्रशासक की अनुमति आवश्यक है।"
+
+msgid "Admin access required"
+msgstr "प्रशासक की अनुमति आवश्यक है"
+
+msgid "Admin access required / एडमिन पहुंच आवश्यक"
+msgstr "प्रशासक की अनुमति आवश्यक है"
+
+msgid "Advance"
+msgstr "अग्रिम"
+
+msgid "Advance Paid"
+msgstr "अग्रिम भुगतान"
+
+msgid "Advance Paid (₹)"
+msgstr "अग्रिम भुगतान (₹)"
+
+msgid "Advance paid"
+msgstr "अग्रिम भुगतान"
+
+msgid "Advance paid: "
+msgstr "अग्रिम भुगतान: "
+
+msgid "All"
+msgstr "सभी"
+
+msgid "All Categories"
+msgstr "सभी श्रेणियाँ"
+
+msgid "All Floors"
+msgstr "सभी मंज़िलें"
+
+msgid "All Room Types"
+msgstr "सभी कमरा प्रकार"
+
+msgid "All Status"
+msgstr "सभी स्थितियाँ"
+
+msgid "All Types"
+msgstr "सभी प्रकार"
+
+msgid "Amount"
+msgstr "राशि"
+
+msgid "Amount (₹)"
+msgstr "राशि (₹)"
+
+msgid "Anniversary"
+msgstr "सालगिरह"
+
+msgid "Apply GST"
+msgstr "GST लागू करें"
+
+msgid "Approve and apply change"
+msgstr "स्वीकार करके बदलाव लागू करें"
+
+msgid "Are you sure you want to cancel this booking?"
+msgstr "क्या आप वाकई यह बुकिंग रद्द करना चाहते हैं?"
+
+msgid "Are you sure you want to cancel this party booking?"
+msgstr "क्या आप वाकई यह पार्टी बुकिंग रद्द करना चाहते हैं?"
+
+msgid "Are you sure you want to delete this bill?"
+msgstr "क्या आप वाकई यह बिल हटाना चाहते हैं?"
+
+msgid "Ask in English or Hindi"
+msgstr "अंग्रेज़ी या हिन्दी में पूछें"
+
+msgid "Ask in English or Hindi / अंग्रेज़ी या हिंदी में पूछें"
+msgstr "अंग्रेज़ी या हिन्दी में पूछें"
+
+msgid "Assistant request failed."
+msgstr "सहायक का अनुरोध विफल रहा।"
+
+msgid "At least one item is required."
+msgstr "कम से कम एक आइटम आवश्यक है।"
+
+msgid "At least one menu item is required."
+msgstr "कम से कम एक मेन्यू आइटम आवश्यक है।"
+
+msgid "Available"
+msgstr "उपलब्ध"
+
+msgid "Available for ordering"
+msgstr "ऑर्डर के लिए उपलब्ध"
+
+msgid "Back"
+msgstr "वापस"
+
+msgid "Back to Rooms"
+msgstr "कमरों पर वापस"
+
+msgid "Balance Due"
+msgstr "शेष राशि"
+
+msgid "Before"
+msgstr "पहले"
+
+msgid "Bill"
+msgstr "बिल"
+
+msgid "Bill #"
+msgstr "बिल #"
+
+#, python-format
+msgid "Bill %(number)s created!"
+msgstr "बिल %(number)s बना दिया गया!"
+
+msgid "Bill Detail"
+msgstr "बिल विवरण"
+
+msgid "Bill Detail — Hotel Manager"
+msgstr "बिल विवरण — होटल प्रबंधक"
+
+msgid "Bill History"
+msgstr "बिल इतिहास"
+
+msgid "Bill History — Hotel Manager"
+msgstr "बिल इतिहास — होटल प्रबंधक"
+
+msgid "Bill Language"
+msgstr "बिल भाषा"
+
+msgid "Bill Language:"
+msgstr "बिल भाषा:"
+
+msgid "Bill Summary"
+msgstr "बिल सारांश"
+
+msgid "Bill deleted"
+msgstr "बिल हटा दिया गया"
+
+msgid "Bill generated!"
+msgstr "बिल बन गया!"
+
+msgid "Billed"
+msgstr "बिल बनाया"
+
+msgid "Billing"
+msgstr "बिलिंग"
+
+msgid "Birthday"
+msgstr "जन्मदिन"
+
+msgid "Book Room"
+msgstr "कमरा बुक करें"
+
+msgid "Booked"
+msgstr "बुक किया गया"
+
+msgid "Booking #"
+msgstr "बुकिंग #"
+
+msgid "Booking Completed"
+msgstr "बुकिंग पूर्ण"
+
+msgid "Booking cancelled"
+msgstr "बुकिंग रद्द कर दी गई"
+
+msgid "Booking created! Guest checked in."
+msgstr "बुकिंग बन गई! अतिथि का चेक-इन हो गया।"
+
+msgid "Booking is not pending/confirmed"
+msgstr "बुकिंग लंबित या पुष्ट स्थिति में नहीं है"
+
+msgid "Both check-in and check-out dates are required."
+msgstr "चेक-इन और चेक-आउट दोनों तिथियाँ आवश्यक हैं।"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Cancel Booking"
+msgstr "बुकिंग रद्द करें"
+
+msgid "Cancelled"
+msgstr "रद्द"
+
+msgid "Cannot bill a cancelled or empty order"
+msgstr "रद्द या खाली ऑर्डर का बिल नहीं बन सकता"
+
+msgid "Cannot bill a cancelled party"
+msgstr "रद्द पार्टी का बिल नहीं बन सकता"
+
+msgid "Cannot change or delete an occupied room."
+msgstr "भरे हुए कमरे को बदला या हटाया नहीं जा सकता।"
+
+msgid "Cannot delete: room has an active booking."
+msgstr "हटाया नहीं जा सकता: कमरे में सक्रिय बुकिंग है।"
+
+msgid ""
+"Cannot delete: rooms of this type exist. Remove or reassign rooms first."
+msgstr ""
+"हटाया नहीं जा सकता: इस प्रकार के कमरे मौजूद हैं। पहले उन्हें हटाएँ या उनका "
+"प्रकार बदलें।"
+
+msgid "Capacity"
+msgstr "क्षमता"
+
+msgid "Capacity (persons) *"
+msgstr "क्षमता (व्यक्ति) *"
+
+msgid "Categories"
+msgstr "श्रेणियाँ"
+
+msgid "Category"
+msgstr "श्रेणी"
+
+msgid "Category *"
+msgstr "श्रेणी *"
+
+msgid "Category created"
+msgstr "श्रेणी बनाई गई"
+
+msgid "Category deleted"
+msgstr "श्रेणी हटा दी गई"
+
+msgid "Category is required"
+msgstr "श्रेणी आवश्यक है"
+
+msgid "Category updated"
+msgstr "श्रेणी अपडेट की गई"
+
+msgid "Change Admin PIN"
+msgstr "एडमिन पिन बदलें"
+
+msgid "Change Staff PIN"
+msgstr "स्टाफ पिन बदलें"
+
+msgid "Changes"
+msgstr "बदलाव"
+
+msgid "Changes requiring approval"
+msgstr "स्वीकृति के लिए बदलाव"
+
+msgid ""
+"Changing language reloads this screen. Unsaved changes will be lost. "
+"Continue?"
+msgstr ""
+"भाषा बदलने पर यह पृष्ठ फिर खुलेगा। बिना सहेजे बदलाव खो जाएँगे। क्या जारी "
+"रखें?"
+
+msgid "Charge description"
+msgstr "शुल्क विवरण"
+
+msgid "Check AI connection"
+msgstr "एआई कनेक्शन जाँचें"
+
+msgid "Check-in"
+msgstr "चेक-इन"
+
+msgid "Check-in Date *"
+msgstr "चेक-इन तारीख *"
+
+msgid "Check-out"
+msgstr "चेक-आउट"
+
+msgid "Check-out Date"
+msgstr "चेक-आउट तारीख"
+
+msgid "Check-out must be after check-in."
+msgstr "चेक-आउट की तिथि चेक-इन के बाद होनी चाहिए।"
+
+msgid "Checked Out"
+msgstr "चेक-आउट किया गया"
+
+msgid "Checking local AI..."
+msgstr "स्थानीय एआई की जाँच हो रही है..."
+
+msgid "Checkout failed"
+msgstr "चेक-आउट नहीं हो सका"
+
+msgid "Checkout successful! Bill generated."
+msgstr "चेक-आउट सफल! बिल बन गया।"
+
+msgid "Close"
+msgstr "बंद करें"
+
+msgid "Completed"
+msgstr "पूर्ण"
+
+msgid "Configure GST rates for billing"
+msgstr "बिलिंग के लिए GST दरें कॉन्फ़िगर करें"
+
+msgid "Configure your hotel information and preferences"
+msgstr "अपने होटल की जानकारी और प्राथमिकताएँ कॉन्फ़िगर करें"
+
+msgid "Confirm & Check-in"
+msgstr "पुष्टि करें और चेक-इन"
+
+msgid "Confirm delete"
+msgstr "हटाने की पुष्टि करें"
+
+msgid "Confirmed"
+msgstr "पुष्टि"
+
+msgid "Conversation"
+msgstr "बातचीत"
+
+msgid "Conversation not found."
+msgstr "बातचीत नहीं मिली।"
+
+msgid "Convert to Active Booking"
+msgstr "सक्रिय बुकिंग में बदलें"
+
+msgid "Corporate"
+msgstr "कॉर्पोरेट"
+
+msgid "Create Booking"
+msgstr "बुकिंग बनाएं"
+
+msgid "Create First Booking"
+msgstr "पहली बुकिंग बनाएं"
+
+msgid "Create Manual Bill"
+msgstr "मैनुअल बिल बनाएं"
+
+msgid "Create a new party booking with menu, hall and accessories"
+msgstr "मेनू, हॉल और सामग्री के साथ नई पार्टी बुकिंग बनाएं"
+
+msgid "Current Order"
+msgstr "वर्तमान ऑर्डर"
+
+msgid "Custom Charges"
+msgstr "अतिरिक्त शुल्क"
+
+msgid "Custom Charges: "
+msgstr "अतिरिक्त शुल्क: "
+
+msgid "Custom charge"
+msgstr "अतिरिक्त शुल्क"
+
+msgid "Customer"
+msgstr "ग्राहक"
+
+msgid "Customer Information"
+msgstr "ग्राहक जानकारी"
+
+msgid "Customer Name"
+msgstr "ग्राहक का नाम"
+
+msgid "Customer Name *"
+msgstr "ग्राहक का नाम *"
+
+msgid "Customer Name / ग्राहक का नाम"
+msgstr "ग्राहक का नाम"
+
+msgid "Customer info updated"
+msgstr "ग्राहक की जानकारी अपडेट की गई"
+
+msgid "Customised"
+msgstr "अनुकूलित"
+
+msgid "Dashboard"
+msgstr "डैशबोर्ड"
+
+msgid "Database busy. Please retry."
+msgstr "डेटाबेस व्यस्त है। कृपया फिर प्रयास करें।"
+
+msgid "Database operation failed or conflicted. Refresh and retry."
+msgstr ""
+"डेटाबेस कार्रवाई विफल हुई या टकराव हुआ। पृष्ठ ताज़ा करके फिर प्रयास करें।"
+
+msgid "Date"
+msgstr "तिथि"
+
+msgid "Date range must be ordered and no longer than 366 days."
+msgstr "तिथियाँ सही क्रम में हों और अवधि 366 दिनों से अधिक न हो।"
+
+msgid "Date/Time"
+msgstr "दिनांक/समय"
+
+msgid "Dates must use YYYY-MM-DD."
+msgstr "तिथियाँ वर्ष-महीना-दिन प्रारूप में दें।"
+
+msgid "Decision must be approve or reject."
+msgstr "निर्णय स्वीकृति या अस्वीकृति होना चाहिए।"
+
+msgid "Default Language"
+msgstr "डिफ़ॉल्ट भाषा"
+
+msgid "Default: 0000"
+msgstr "डिफ़ॉल्ट: 0000"
+
+msgid "Default: 1234"
+msgstr "डिफ़ॉल्ट: 1234"
+
+msgid "Delete"
+msgstr "हटाएँ"
+
+msgid "Delete Accessory"
+msgstr "सामग्री हटाएं"
+
+msgid "Delete Bill"
+msgstr "बिल हटाएं"
+
+msgid "Delete GST rate \""
+msgstr "जीएसटी दर हटाएँ: \""
+
+msgid "Delete Hall"
+msgstr "हॉल हटाएं"
+
+msgid "Delete Party Booking"
+msgstr "पार्टी बुकिंग हटाएं"
+
+msgid "Delete Room Type"
+msgstr "कमरा प्रकार हटाएं"
+
+msgid "Delete category \""
+msgstr "श्रेणी हटाएँ: \""
+
+#, python-format
+msgid ""
+"Delete category \"%(name)s\"? Items in this category must be moved or "
+"deleted first."
+msgstr ""
+"श्रेणी \"%(name)s\" हटाएँ? पहले इस श्रेणी के आइटम दूसरी श्रेणी में ले जाएँ "
+"या हटाएँ।"
+
+msgid "Delete failed"
+msgstr "हटाया नहीं जा सका"
+
+msgid "Delete item \""
+msgstr "आइटम हटाएँ: \""
+
+msgid "Delete this accessory?"
+msgstr "क्या यह सामग्री हटाएँ?"
+
+msgid "Delete this food order?"
+msgstr "क्या यह भोजन ऑर्डर हटाएँ?"
+
+msgid "Delete this menu item?"
+msgstr "क्या यह मेन्यू आइटम हटाएँ?"
+
+msgid "Delete this reservation?"
+msgstr "क्या यह आरक्षण हटाएँ?"
+
+msgid "Describe custom charges..."
+msgstr "अतिरिक्त शुल्क का विवरण..."
+
+msgid "Description"
+msgstr "विवरण"
+
+msgid "Description (EN)"
+msgstr "विवरण (EN)"
+
+msgid "Description (English)"
+msgstr "विवरण (अंग्रेज़ी)"
+
+msgid "Description (HI)"
+msgstr "विवरण (HI)"
+
+msgid "Description (Hindi)"
+msgstr "विवरण (हिंदी)"
+
+msgid "Desktop menu catalog must be main."
+msgstr "डेस्कटॉप मेन्यू कैटलॉग मुख्य होना चाहिए।"
+
+msgid "Display Order"
+msgstr "प्रदर्शन क्रम"
+
+msgid "Done"
+msgstr "पूर्ण"
+
+msgid "Each item requires a menu item or an explicit item name."
+msgstr "हर आइटम के लिए मेन्यू आइटम या स्पष्ट नाम आवश्यक है।"
+
+msgid "Each item requires a price."
+msgstr "हर आइटम के लिए मूल्य आवश्यक है।"
+
+msgid "Edit"
+msgstr "संपादन"
+
+msgid "Edit Accessory"
+msgstr "सामग्री संपादित करें"
+
+msgid "Edit Bill"
+msgstr "बिल संपादित करें"
+
+msgid "Edit Category"
+msgstr "श्रेणी संपादित करें"
+
+msgid "Edit Customer Information"
+msgstr "ग्राहक जानकारी संपादित करें"
+
+msgid "Edit GST Rate"
+msgstr "GST दर संपादित करें"
+
+msgid "Edit Guest Information"
+msgstr "अतिथि जानकारी संपादित करें"
+
+msgid "Edit Hall"
+msgstr "हॉल संपादित करें"
+
+msgid "Edit Item"
+msgstr "आइटम संपादित करें"
+
+msgid "Edit Party"
+msgstr "पार्टी संपादित करें"
+
+msgid "Edit Reservation"
+msgstr "आरक्षण संपादित करें"
+
+msgid "Edit Room Type"
+msgstr "कमरा प्रकार संपादित करें"
+
+msgid "Email"
+msgstr "ईमेल"
+
+msgid "Enter GSTIN"
+msgstr "जीएसटीआईएन दर्ज करें"
+
+msgid "Enter PIN"
+msgstr "पिन दर्ज करें"
+
+msgid "Enter a message between 1 and 2000 characters."
+msgstr "1 से 2000 अक्षरों का संदेश दर्ज करें।"
+
+msgid "Enter a valid time."
+msgstr "मान्य समय दर्ज करें।"
+
+msgid "Error: "
+msgstr "त्रुटि: "
+
+msgid "Event Type"
+msgstr "कार्यक्रम प्रकार"
+
+msgid "Expires: "
+msgstr "समाप्ति: "
+
+#, python-format
+msgid "Failed"
+msgstr "विफल"
+
+msgid "Failed to add"
+msgstr "जोड़ा नहीं जा सका"
+
+msgid "Failed to add food order"
+msgstr "भोजन ऑर्डर नहीं जोड़ा जा सका"
+
+msgid "Failed to add room"
+msgstr "कमरा नहीं जोड़ा जा सका"
+
+msgid "Failed to book room"
+msgstr "कमरे की बुकिंग नहीं हो सकी"
+
+msgid "Failed to cancel"
+msgstr "रद्द नहीं किया जा सका"
+
+msgid "Failed to create bill"
+msgstr "बिल नहीं बनाया जा सका"
+
+msgid "Failed to create booking"
+msgstr "बुकिंग नहीं बनाई जा सकी"
+
+msgid "Failed to delete"
+msgstr "हटाया नहीं जा सका"
+
+msgid "Failed to generate bill"
+msgstr "बिल नहीं बनाया जा सका"
+
+msgid "Failed to load GST rates"
+msgstr "जीएसटी दरें लोड नहीं हो सकीं"
+
+msgid "Failed to load accessories"
+msgstr "सामग्री लोड नहीं हो सकी"
+
+msgid "Failed to load bill: "
+msgstr "बिल लोड नहीं हो सका: "
+
+msgid "Failed to load bookings"
+msgstr "बुकिंग लोड नहीं हो सकीं"
+
+msgid "Failed to load data"
+msgstr "जानकारी लोड नहीं हो सकी"
+
+msgid "Failed to load halls"
+msgstr "हॉल लोड नहीं हो सके"
+
+msgid "Failed to load menu"
+msgstr "मेन्यू लोड नहीं हो सका"
+
+msgid "Failed to load room types"
+msgstr "कमरा प्रकार लोड नहीं हो सके"
+
+msgid "Failed to load rooms"
+msgstr "कमरे लोड नहीं हो सके"
+
+msgid "Failed to load rooms: "
+msgstr "कमरे लोड नहीं हो सके: "
+
+msgid "Failed to load settings: "
+msgstr "सेटिंग्स लोड नहीं हो सकीं: "
+
+msgid "Failed to mark done"
+msgstr "पूर्ण चिह्नित नहीं किया जा सका"
+
+msgid "Failed to place order"
+msgstr "ऑर्डर नहीं भेजा जा सका"
+
+msgid "Failed to save"
+msgstr "सहेजा नहीं जा सका"
+
+msgid "Failed to update"
+msgstr "अपडेट नहीं किया जा सका"
+
+msgid "Failed to update GSTIN"
+msgstr "जीएसटीआईएन अपडेट नहीं किया जा सका"
+
+msgid "Floor"
+msgstr "मंज़िल"
+
+msgid "Floor *"
+msgstr "मंज़िल *"
+
+msgid "Food Charges"
+msgstr "खाना शुल्क"
+
+msgid "Food Orders"
+msgstr "खाना ऑर्डर"
+
+msgid "Food Total"
+msgstr "खाना कुल"
+
+msgid "Food order added!"
+msgstr "भोजन ऑर्डर जोड़ दिया गया!"
+
+msgid "Food order deleted"
+msgstr "भोजन ऑर्डर हटा दिया गया"
+
+msgid "Free-form with custom charges"
+msgstr "कस्टम शुल्क के साथ मुक्त रूप"
+
+msgid "From Date"
+msgstr "आरंभ तिथि"
+
+msgid "From:"
+msgstr "से:"
+
+msgid "GET required"
+msgstr "जीईटी अनुरोध आवश्यक है"
+
+msgid "GST"
+msgstr "GST"
+
+msgid "GST Rate"
+msgstr "GST दर"
+
+msgid "GST Rate Management"
+msgstr "GST दर प्रबंधन"
+
+msgid "GST Rates"
+msgstr "GST दरें"
+
+msgid "GST Rates — Hotel Manager"
+msgstr "GST दरें — होटल प्रबंधक"
+
+msgid "GST rate created"
+msgstr "जीएसटी दर बनाई गई"
+
+msgid "GST rate is inactive."
+msgstr "जीएसटी दर निष्क्रिय है।"
+
+msgid "GST rate updated"
+msgstr "जीएसटी दर अपडेट की गई"
+
+msgid "GSTIN"
+msgstr "GSTIN"
+
+msgid "GSTIN Number"
+msgstr "GSTIN नंबर"
+
+msgid "GSTIN updated"
+msgstr "जीएसटीआईएन अपडेट किया गया"
+
+msgid "Generate Bill"
+msgstr "बिल बनाएं"
+
+msgid "Generate Bill & Checkout"
+msgstr "बिल बनाएं और चेक-आउट"
+
+msgid "Generate bill and checkout?"
+msgstr "क्या बिल बनाकर चेक-आउट करें?"
+
+msgid "Generate bill for this party booking?"
+msgstr "क्या इस पार्टी बुकिंग का बिल बनाएँ?"
+
+msgid "Grand Total"
+msgstr "कुल योग"
+
+msgid "Guest"
+msgstr "अतिथि"
+
+msgid "Guest Information"
+msgstr "अतिथि जानकारी"
+
+msgid "Guest Name"
+msgstr "अतिथि नाम"
+
+msgid "Guest Name *"
+msgstr "अतिथि का नाम *"
+
+msgid "Guest Name / अतिथि का नाम"
+msgstr "अतिथि का नाम"
+
+msgid "Guest info updated"
+msgstr "अतिथि की जानकारी अपडेट की गई"
+
+msgid "Guest name"
+msgstr "अतिथि का नाम"
+
+msgid "HOTEL_AI_URL must point to a local/private Ollama server."
+msgstr "HOTEL_AI_URL स्थानीय या निजी Ollama सर्वर का पता होना चाहिए।"
+
+#, python-format
+msgid "HTTP %(status)s. Please refresh or sign in again."
+msgstr "HTTP %(status)s। पेज दोबारा खोलें या फिर से लॉगिन करें।"
+
+msgid "Hall"
+msgstr "हॉल"
+
+msgid "Hall Charges"
+msgstr "हॉल शुल्क"
+
+msgid "Hall created!"
+msgstr "हॉल बनाया गया!"
+
+msgid "Hall deleted"
+msgstr "हॉल हटा दिया गया"
+
+msgid "Hall is already reserved on that date."
+msgstr "उस तिथि पर हॉल पहले से आरक्षित है।"
+
+msgid "Hall is inactive."
+msgstr "हॉल निष्क्रिय है।"
+
+msgid "Hall is required."
+msgstr "हॉल आवश्यक है।"
+
+msgid "Hall not found"
+msgstr "हॉल नहीं मिला"
+
+msgid "Hall updated!"
+msgstr "हॉल अपडेट किया गया!"
+
+msgid "Has GSTIN"
+msgstr "GSTIN है"
+
+msgid "Hindi"
+msgstr "हिन्दी"
+
+msgid "Hotel Assistant"
+msgstr "होटल सहायक"
+
+msgid "Hotel Information"
+msgstr "होटल की जानकारी"
+
+msgid "Hotel Management"
+msgstr "होटल प्रबंधन"
+
+msgid "Hotel Manager"
+msgstr "होटल प्रबंधक"
+
+msgid "Hotel Name (English)"
+msgstr "होटल का नाम (अंग्रेज़ी)"
+
+msgid "Hotel Name (Hindi)"
+msgstr "होटल का नाम (हिन्दी)"
+
+msgid "Hotel Settings"
+msgstr "होटल सेटिंग्स"
+
+msgid "Hotel address for receipts…"
+msgstr "रसीदों पर होटल का पता…"
+
+#, python-format
+msgid "Human decision: %(label)s was %(status)s. "
+msgstr "उपयोगकर्ता का निर्णय: %(label)s की स्थिति %(status)s है। "
+
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+msgid "Includes hall selection + menu + accessories"
+msgstr "हॉल चयन + मेनू + सामग्री शामिल"
+
+msgid "Invalid JSON body."
+msgstr "जेएसओएन अनुरोध अमान्य है।"
+
+msgid "Invalid PIN"
+msgstr "अमान्य पिन"
+
+msgid "Invalid PIN / अमान्य पिन"
+msgstr "अमान्य पिन"
+
+msgid "Invalid action"
+msgstr "अमान्य कार्रवाई"
+
+msgid "Invalid bill type"
+msgstr "अमान्य बिल प्रकार"
+
+msgid "Invalid booking type."
+msgstr "अमान्य बुकिंग प्रकार।"
+
+msgid "Invalid booking_type"
+msgstr "अमान्य बुकिंग प्रकार"
+
+msgid "Invalid check_in_date format"
+msgstr "चेक-इन तिथि का प्रारूप अमान्य है"
+
+msgid "Invalid conversation or proposal ID."
+msgstr "बातचीत या प्रस्ताव की पहचान संख्या अमान्य है।"
+
+msgid "Invalid date or pagination"
+msgstr "तिथि या पृष्ठ क्रम अमान्य है"
+
+msgid "Invalid default language."
+msgstr "डिफ़ॉल्ट भाषा अमान्य है।"
+
+msgid "Invalid language."
+msgstr "अमान्य भाषा।"
+
+msgid "Invalid order status."
+msgstr "ऑर्डर की स्थिति अमान्य है।"
+
+msgid "Invalid party status."
+msgstr "पार्टी की स्थिति अमान्य है।"
+
+msgid "Invalid party_date format"
+msgstr "पार्टी की तिथि का प्रारूप अमान्य है"
+
+msgid "Invalid percentage"
+msgstr "अमान्य प्रतिशत"
+
+msgid "Invalid pin_type"
+msgstr "अमान्य पिन प्रकार"
+
+msgid "Invalid price"
+msgstr "अमान्य मूल्य"
+
+msgid "Invalid reservation status."
+msgstr "आरक्षण की स्थिति अमान्य है।"
+
+msgid "Invalid room category."
+msgstr "कमरा श्रेणी अमान्य है।"
+
+msgid "Item"
+msgstr "आइटम"
+
+msgid "Item created"
+msgstr "आइटम बनाया गया"
+
+msgid "Item deleted"
+msgstr "आइटम हटा दिया गया"
+
+msgid "Item marked available"
+msgstr "आइटम उपलब्ध चिह्नित किया गया"
+
+msgid "Item marked unavailable"
+msgstr "आइटम अनुपलब्ध चिह्नित किया गया"
+
+msgid "Item not found"
+msgstr "आइटम नहीं मिला"
+
+msgid "Item updated"
+msgstr "आइटम अपडेट किया गया"
+
+msgid "Items"
+msgstr "आइटम"
+
+msgid "JSON body must be an object."
+msgstr "जेएसओएन अनुरोध एक ऑब्जेक्ट होना चाहिए।"
+
+msgid "Just now"
+msgstr "अभी"
+
+msgid "Kitchen"
+msgstr "रसोई"
+
+msgid "Kitchen Display"
+msgstr "रसोई डिस्प्ले"
+
+msgid "Kitchen Display — Hotel Manager"
+msgstr "रसोई डिस्प्ले — होटल प्रबंधक"
+
+msgid "Language change failed: "
+msgstr "भाषा नहीं बदली जा सकी: "
+
+msgid "Line total exceeds the supported billing range."
+msgstr "आइटम का योग समर्थित बिल सीमा से अधिक है।"
+
+msgid "Line total is outside the supported billing range."
+msgstr "आइटम का योग समर्थित बिल सीमा से बाहर है।"
+
+msgid "Linked bills are immutable; edit the source before billing."
+msgstr ""
+"संबद्ध बिल बदले नहीं जा सकते; बिल बनाने से पहले मूल रिकॉर्ड संपादित करें।"
+
+msgid "Linked bills cannot be edited after billing."
+msgstr "बिल बनने के बाद संबंधित बिल में बदलाव नहीं कर सकते।"
+
+msgid "Loading halls…"
+msgstr "हॉल लोड हो रहे हैं…"
+
+msgid "Loading menu…"
+msgstr "मेन्यू लोड हो रहा है…"
+
+msgid "Loading orders…"
+msgstr "ऑर्डर लोड हो रहे हैं…"
+
+msgid "Loading rooms…"
+msgstr "कमरे लोड हो रहे हैं…"
+
+msgid "Local AI is unavailable. Start Ollama and check the configured model."
+msgstr ""
+"स्थानीय एआई उपलब्ध नहीं है। Ollama शुरू करें और चुने गए मॉडल की जाँच करें।"
+
+msgid "Local AI ready: "
+msgstr "स्थानीय एआई तैयार है: "
+
+msgid "Local AI redirects are not permitted."
+msgstr "स्थानीय एआई के रीडायरेक्ट अनुमत नहीं हैं।"
+
+msgid "Local AI unavailable."
+msgstr "स्थानीय एआई उपलब्ध नहीं है।"
+
+msgid ""
+"Local AI using live hotel records. Every business-data change requires your "
+"approval. Answers can be mistaken; verify important details."
+msgstr ""
+"स्थानीय एआई होटल के मौजूदा रिकॉर्ड का उपयोग करता है। व्यावसायिक जानकारी में "
+"हर बदलाव के लिए आपकी स्वीकृति आवश्यक है। उत्तर गलत हो सकते हैं; महत्वपूर्ण "
+"विवरण जाँचें।"
+
+msgid "Local model reached its response limit. Narrow the request and retry."
+msgstr ""
+"स्थानीय मॉडल की उत्तर सीमा पूरी हो गई। छोटा अनुरोध देकर फिर प्रयास करें।"
+
+#, python-format
+msgid ""
+"Local model request failed (HTTP %(code)s). Check Ollama and install "
+"%(model)s."
+msgstr ""
+"स्थानीय मॉडल का अनुरोध विफल हुआ (HTTP %(code)s)। Ollama जाँचें और %(model)s "
+"स्थापित करें।"
+
+msgid "Local model response exceeded the size limit."
+msgstr "स्थानीय मॉडल का उत्तर आकार सीमा से अधिक है।"
+
+msgid "Local model returned a malformed tool call."
+msgstr "स्थानीय मॉडल का टूल अनुरोध अमान्य है।"
+
+msgid "Local model returned an empty answer. Please retry."
+msgstr "स्थानीय मॉडल ने खाली उत्तर दिया। फिर प्रयास करें।"
+
+msgid "Local model returned an invalid assistant message."
+msgstr "स्थानीय मॉडल ने अमान्य सहायक संदेश दिया।"
+
+msgid "Local model returned an invalid response."
+msgstr "स्थानीय मॉडल ने अमान्य उत्तर दिया।"
+
+msgid "Local model returned invalid JSON."
+msgstr "स्थानीय मॉडल ने अमान्य जेएसओएन दिया।"
+
+msgid "Local model returned invalid content."
+msgstr "स्थानीय मॉडल ने अमान्य सामग्री दी।"
+
+msgid "Local model returned too many or invalid tool calls."
+msgstr "स्थानीय मॉडल के टूल अनुरोध बहुत अधिक या अमान्य हैं।"
+
+msgid "Local model server returned an invalid model list."
+msgstr "स्थानीय मॉडल सर्वर ने अमान्य मॉडल सूची दी।"
+
+msgid "Login"
+msgstr "लॉगिन"
+
+msgid "Login — Hotel Management"
+msgstr "लॉगिन — होटल प्रबंधन"
+
+msgid "Logout"
+msgstr "लॉगआउट"
+
+msgid "Logout / लॉगआउट"
+msgstr "लॉगआउट"
+
+msgid "Maintenance"
+msgstr "रखरखाव"
+
+msgid "Manage Accessories"
+msgstr "सामग्री प्रबंधन"
+
+msgid "Manage Accessories — Hotel Manager"
+msgstr "सामग्री प्रबंधन — होटल प्रबंधक"
+
+msgid "Manage Halls"
+msgstr "हॉल प्रबंधन"
+
+msgid "Manage Halls — Hotel Manager"
+msgstr "हॉल प्रबंधन — होटल प्रबंधक"
+
+msgid "Manage Party Halls"
+msgstr "पार्टी हॉल प्रबंधन"
+
+msgid "Manage Room Types"
+msgstr "कमरा प्रकार प्रबंधन"
+
+msgid "Manage advance reservations"
+msgstr "अग्रिम आरक्षण प्रबंधित करें"
+
+msgid "Manage all party bookings and events"
+msgstr "सभी पार्टी बुकिंग और कार्यक्रम प्रबंधित करें"
+
+msgid "Manage categories and menu items"
+msgstr "श्रेणियाँ और मेन्यू आइटम प्रबंधित करें"
+
+msgid "Manage room categories and pricing"
+msgstr "कमरा श्रेणियाँ और मूल्य निर्धारण प्रबंधित करें"
+
+msgid "Management"
+msgstr "प्रबंधन"
+
+msgid "Manual"
+msgstr "मैनुअल"
+
+msgid "Manual Bill"
+msgstr "मैनुअल बिल"
+
+msgid "Manual Bill — Hotel Manager"
+msgstr "मैनुअल बिल — होटल प्रबंधक"
+
+msgid "Mark Done"
+msgstr "तैयार"
+
+msgid "Members"
+msgstr "सदस्य"
+
+msgid "Members Count *"
+msgstr "सदस्य संख्या *"
+
+msgid "Menu"
+msgstr "मेन्यू"
+
+msgid "Menu Charges"
+msgstr "मेनू शुल्क"
+
+msgid "Menu Items"
+msgstr "मेन्यू आइटम"
+
+msgid "Menu Management"
+msgstr "मेन्यू प्रबंधन"
+
+msgid "Menu Management — Hotel Manager"
+msgstr "मेन्यू प्रबंधन — होटल प्रबंधक"
+
+msgid "Menu Subtotal"
+msgstr "मेनू उप-योग"
+
+msgid "Menu Total"
+msgstr "मेनू कुल"
+
+msgid "Menu item added!"
+msgstr "मेन्यू आइटम जोड़ दिया गया!"
+
+msgid "Menu item deleted"
+msgstr "मेन्यू आइटम हटा दिया गया"
+
+msgid "Menu item is unavailable."
+msgstr "मेन्यू आइटम उपलब्ध नहीं है।"
+
+msgid "Menu item not found"
+msgstr "मेन्यू आइटम नहीं मिला"
+
+msgid "Menu price"
+msgstr "मेन्यू मूल्य"
+
+msgid "Method not allowed"
+msgstr "यह अनुरोध विधि अनुमत नहीं है"
+
+#, python-format
+msgid "Model %(model)s is not installed. Run: ollama pull %(model)s"
+msgstr "मॉडल %(model)s स्थापित नहीं है। यह कमांड चलाएँ: ollama pull %(model)s"
+
+msgid "Move or delete the category items first."
+msgstr "पहले श्रेणी के आइटम दूसरी श्रेणी में ले जाएँ या हटाएँ।"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Name (EN)"
+msgstr "नाम (EN)"
+
+msgid "Name (EN) is required"
+msgstr "अंग्रेज़ी नाम आवश्यक है"
+
+msgid "Name (English)"
+msgstr "नाम (अंग्रेज़ी)"
+
+msgid "Name (English) *"
+msgstr "नाम (अंग्रेज़ी) *"
+
+msgid "Name (HI)"
+msgstr "नाम (HI)"
+
+msgid "Name (Hindi)"
+msgstr "नाम (हिन्दी)"
+
+msgid "Name (Hindi) *"
+msgstr "नाम (हिंदी) *"
+
+msgid "Name is required"
+msgstr "नाम आवश्यक है"
+
+msgid "New"
+msgstr "नया"
+
+msgid "New Booking"
+msgstr "नई बुकिंग"
+
+msgid "New Manual Bill"
+msgstr "नया मैनुअल बिल"
+
+msgid "New Party Booking"
+msgstr "नई पार्टी बुकिंग"
+
+msgid "New Party Booking — Hotel Manager"
+msgstr "नई पार्टी बुकिंग — होटल प्रबंधक"
+
+msgid "New conversation"
+msgstr "नई बातचीत"
+
+msgid "Nights"
+msgstr "रातें"
+
+msgid "No GST"
+msgstr "बिना जीएसटी"
+
+msgid "No accessories"
+msgstr "कोई सामग्री नहीं"
+
+msgid "No active orders"
+msgstr "कोई सक्रिय ऑर्डर नहीं"
+
+msgid "No categories"
+msgstr "कोई श्रेणी नहीं"
+
+msgid "No items"
+msgstr "कोई आइटम नहीं"
+
+msgid "No items added yet"
+msgstr "अभी तक कोई आइटम नहीं जोड़ा गया"
+
+msgid "No items found"
+msgstr "कोई आइटम नहीं"
+
+msgid "No items provided"
+msgstr "कोई आइटम नहीं दिया गया"
+
+msgid "No party bookings yet"
+msgstr "अभी तक कोई पार्टी बुकिंग नहीं"
+
+msgid "No upcoming parties"
+msgstr "कोई आगामी पार्टी नहीं"
+
+msgid "Non-AC"
+msgstr "गैर-वातानुकूलित"
+
+msgid "Non-Veg"
+msgstr "मांसाहारी"
+
+msgid "Notes"
+msgstr "टिप्पणियाँ"
+
+msgid "Notes (optional)"
+msgstr "टिप्पणियाँ (वैकल्पिक)"
+
+msgid "Ongoing"
+msgstr "जारी"
+
+msgid "Open Kitchen Display"
+msgstr "रसोई डिस्प्ले खोलें"
+
+msgid "Optional"
+msgstr "वैकल्पिक"
+
+msgid "Optional description..."
+msgstr "विवरण (वैकल्पिक)..."
+
+msgid "Order"
+msgstr "ऑर्डर"
+
+msgid "Order #"
+msgstr "ऑर्डर संख्या "
+
+#, python-format
+msgid "Order #%(number)s placed!"
+msgstr "ऑर्डर #%(number)s भेज दिया गया!"
+
+msgid "Order App"
+msgstr "ऑर्डर ऐप"
+
+msgid "Order App — Hotel Manager"
+msgstr "ऑर्डर ऐप — होटल प्रबंधक"
+
+msgid "Order cancelled"
+msgstr "ऑर्डर रद्द कर दिया गया"
+
+msgid "Order is closed"
+msgstr "ऑर्डर बंद हो चुका है"
+
+msgid "Order updated"
+msgstr "ऑर्डर अपडेट किया गया"
+
+msgid "Ordered At"
+msgstr "ऑर्डर समय"
+
+msgid "Other"
+msgstr "अन्य"
+
+msgid "PIN must be exactly 4 digits"
+msgstr "पिन ठीक 4 अंकों का होना चाहिए"
+
+msgid "PIN must be exactly 4 digits / पिन 4 अंक होना चाहिए"
+msgstr "पिन ठीक 4 अंकों का होना चाहिए"
+
+msgid "POST required"
+msgstr "पोस्ट अनुरोध आवश्यक है"
+
+msgid "Party"
+msgstr "पार्टी"
+
+msgid "Party Booking #"
+msgstr "पार्टी बुकिंग संख्या "
+
+msgid "Party Bookings"
+msgstr "पार्टी बुकिंग"
+
+msgid "Party Bookings — Hotel Manager"
+msgstr "पार्टी बुकिंग — होटल प्रबंधक"
+
+msgid "Party Date *"
+msgstr "पार्टी तिथि *"
+
+msgid "Party Details"
+msgstr "पार्टी विवरण"
+
+msgid "Party Halls"
+msgstr "पार्टी हॉल"
+
+msgid "Party Time"
+msgstr "पार्टी समय"
+
+msgid "Party booking created!"
+msgstr "पार्टी बुकिंग बन गई!"
+
+msgid "Party booking deleted"
+msgstr "पार्टी बुकिंग हटा दी गई"
+
+msgid "Party is closed."
+msgstr "पार्टी बंद हो चुकी है।"
+
+msgid "Party without hall, only menu + accessories"
+msgstr "हॉल के बिना पार्टी, केवल मेनू + सामग्री"
+
+msgid "Pending"
+msgstr "लंबित"
+
+msgid "Pending Orders"
+msgstr "लंबित ऑर्डर"
+
+msgid "Percentage"
+msgstr "प्रतिशत"
+
+msgid "Percentage (%)"
+msgstr "प्रतिशत (%)"
+
+msgid "Phone"
+msgstr "फ़ोन"
+
+msgid "Phone *"
+msgstr "फ़ोन *"
+
+msgid "Phone Number"
+msgstr "फ़ोन नंबर"
+
+msgid "Phone number"
+msgstr "फ़ोन नंबर"
+
+msgid "Place Order"
+msgstr "ऑर्डर दें"
+
+msgid "Please enter a table number"
+msgstr "कृपया टेबल नंबर दर्ज करें"
+
+msgid "Please select a hall"
+msgstr "कृपया हॉल चुनें"
+
+msgid "Please select at least one accessory"
+msgstr "कृपया कम से कम एक सामग्री चुनें"
+
+msgid "Please sign in again."
+msgstr "कृपया फिर से लॉगिन करें।"
+
+#, python-format
+msgid "Pop-up blocked. Please allow pop-ups for printing."
+msgstr "पॉप-अप रोक दिया गया है। प्रिंट करने के लिए पॉप-अप की अनुमति दें।"
+
+msgid "Preparing"
+msgstr "बन रहा"
+
+msgid "Price"
+msgstr "दर"
+
+msgid "Price (₹)"
+msgstr "कीमत (₹)"
+
+msgid "Price (₹) *"
+msgstr "मूल्य (₹) *"
+
+msgid "Price / Night"
+msgstr "मूल्य / रात"
+
+msgid "Price / Night (₹) *"
+msgstr "मूल्य / रात (₹) *"
+
+msgid "Price must be a decimal amount."
+msgstr "मूल्य दशमलव राशि होना चाहिए।"
+
+msgid "Price must be nonnegative with at most two decimals and within range."
+msgstr "मूल्य शून्य या अधिक और अनुमत सीमा में हो; अधिकतम दो दशमलव अंक रखें।"
+
+msgid "Print"
+msgstr "प्रिंट करें"
+
+msgid "Print Receipt"
+msgstr "रसीद प्रिंट करें"
+
+msgid "Proposal expired. Ask the agent to prepare it again."
+msgstr "प्रस्ताव की समय सीमा समाप्त हो गई। सहायक से नया प्रस्ताव बनवाएँ।"
+
+msgid "Proposal not found."
+msgstr "प्रस्ताव नहीं मिला।"
+
+msgid "Qty"
+msgstr "मात्रा"
+
+msgid "Qty:"
+msgstr "मात्रा:"
+
+msgid "Quantity"
+msgstr "मात्रा"
+
+msgid "Quick Actions"
+msgstr "त्वरित कार्रवाइयाँ"
+
+msgid "Rate"
+msgstr "दर"
+
+msgid "Rate Name"
+msgstr "दर का नाम"
+
+msgid "Rate deleted"
+msgstr "दर हटा दी गई"
+
+msgid "Rate name is required"
+msgstr "दर का नाम आवश्यक है"
+
+msgid "Receipt —"
+msgstr "रसीद —"
+
+msgid "Recent Bills"
+msgstr "हाल के बिल"
+
+msgid "Record ID is outside the supported range."
+msgstr "रिकॉर्ड की पहचान संख्या समर्थित सीमा से बाहर है।"
+
+msgid "Record no longer exists."
+msgstr "रिकॉर्ड अब मौजूद नहीं है।"
+
+msgid "Reject"
+msgstr "अस्वीकार करें"
+
+msgid "Remove"
+msgstr "हटाएँ"
+
+msgid "Request body is too large."
+msgstr "अनुरोध बहुत बड़ा है।"
+
+msgid "Reservation created!"
+msgstr "आरक्षण बन गया!"
+
+msgid "Reservation deleted"
+msgstr "आरक्षण हटा दिया गया"
+
+msgid "Reservation is closed."
+msgstr "आरक्षण बंद हो चुका है।"
+
+msgid "Reservation updated!"
+msgstr "आरक्षण अपडेट किया गया!"
+
+msgid "Reservations"
+msgstr "आरक्षण"
+
+msgid "Resolve the pending changes before requesting more."
+msgstr "नए बदलाव माँगने से पहले लंबित बदलावों पर निर्णय लें।"
+
+msgid "Room"
+msgstr "कमरा"
+
+#, python-format
+msgid "Room %(number)s added!"
+msgstr "कमरा %(number)s जोड़ दिया गया!"
+
+#, python-format
+msgid "Room %(number)s booked successfully!"
+msgstr "कमरा %(number)s सफलतापूर्वक बुक हो गया!"
+
+msgid "Room (optional)"
+msgstr "कमरा (वैकल्पिक)"
+
+msgid "Room *"
+msgstr "कमरा *"
+
+msgid "Room / Type"
+msgstr "कमरा / प्रकार"
+
+msgid "Room Charges"
+msgstr "कमरा शुल्क"
+
+msgid "Room Dashboard"
+msgstr "कमरा डैशबोर्ड"
+
+msgid "Room Dashboard — Hotel Manager"
+msgstr "कमरा डैशबोर्ड — होटल प्रबंधक"
+
+msgid "Room Number *"
+msgstr "कमरा नंबर *"
+
+msgid "Room Total"
+msgstr "कमरा कुल"
+
+msgid "Room Type (optional)"
+msgstr "कमरा प्रकार (वैकल्पिक)"
+
+msgid "Room Type *"
+msgstr "कमरा प्रकार *"
+
+msgid "Room Types"
+msgstr "कमरा प्रकार"
+
+msgid "Room Types — Hotel Manager"
+msgstr "कमरा प्रकार — होटल प्रबंधक"
+
+msgid "Room does not match the selected room type."
+msgstr "कमरा चुने गए कमरा प्रकार से मेल नहीं खाता।"
+
+msgid "Room has an overlapping reservation."
+msgstr "इस अवधि में कमरे का एक अन्य आरक्षण है।"
+
+msgid "Room is not available"
+msgstr "कमरा उपलब्ध नहीं है"
+
+msgid "Room is reserved today; check in through its reservation."
+msgstr "कमरा आज आरक्षित है; उसके आरक्षण से चेक-इन करें।"
+
+msgid "Room number already exists"
+msgstr "यह कमरा नंबर पहले से मौजूद है"
+
+msgid "Room rate"
+msgstr "कमरे की दर"
+
+msgid "Room type created!"
+msgstr "कमरा प्रकार बनाया गया!"
+
+msgid "Room type deleted"
+msgstr "कमरा प्रकार हटा दिया गया"
+
+msgid "Room type updated!"
+msgstr "कमरा प्रकार अपडेट किया गया!"
+
+msgid "Rooms"
+msgstr "कमरे"
+
+msgid "Rooms Available"
+msgstr "कमरे उपलब्ध"
+
+msgid "Rooms Booked"
+msgstr "कमरे बुक"
+
+msgid "Rooms become booked through check-in only."
+msgstr "कमरे केवल चेक-इन के माध्यम से बुक होते हैं।"
+
+msgid "Save"
+msgstr "सहेजें"
+
+msgid "Save failed"
+msgstr "सहेजा नहीं जा सका"
+
+msgid "Saving…"
+msgstr "सहेज रहे हैं…"
+
+msgid "Search"
+msgstr "खोजें"
+
+msgid "Search bill # or customer…"
+msgstr "बिल संख्या या ग्राहक खोजें…"
+
+msgid "Search items…"
+msgstr "आइटम खोजें…"
+
+msgid "Search menu..."
+msgstr "मेन्यू खोजें..."
+
+msgid "Search name or phone..."
+msgstr "नाम या फ़ोन खोजें..."
+
+msgid "Select"
+msgstr "चुनें"
+
+msgid "Select GST Rate"
+msgstr "जीएसटी दर चुनें"
+
+msgid "Select Room"
+msgstr "कमरा चुनें"
+
+msgid "Select Room Type"
+msgstr "कमरा प्रकार चुनें"
+
+msgid "Select Type"
+msgstr "प्रकार चुनें"
+
+msgid "Select items from the menu to build a bill"
+msgstr "बिल बनाने के लिए मेन्यू से आइटम चुनें"
+
+msgid "Selected Items"
+msgstr "चुने गए आइटम"
+
+msgid "Send"
+msgstr "भेजें"
+
+msgid "Session expired or server returned an invalid response. Sign in again."
+msgstr "सत्र समाप्त हो गया या सर्वर का उत्तर अमान्य है। फिर लॉगिन करें।"
+
+msgid "Settings"
+msgstr "सेटिंग्स"
+
+msgid "Settings saved successfully!"
+msgstr "सेटिंग्स सफलतापूर्वक सहेजी गईं!"
+
+msgid "Settings — Hotel Manager"
+msgstr "सेटिंग्स — होटल प्रबंधक"
+
+msgid "Show today's billed revenue, or list the menu and room rates."
+msgstr "आज की बिल राशि दिखाएँ, या मेन्यू और कमरों की दरें बताएँ।"
+
+msgid "Staff"
+msgstr "कर्मचारी"
+
+msgid "Start Preparing"
+msgstr "बनाना शुरू करें"
+
+msgid "Status"
+msgstr "स्थिति"
+
+msgid "Stay is closed."
+msgstr "ठहराव बंद हो चुका है।"
+
+msgid "Stay is not active"
+msgstr "ठहराव सक्रिय नहीं है"
+
+msgid "Subtotal"
+msgstr "उप-योग"
+
+msgid "Summary"
+msgstr "सारांश"
+
+msgid "Supply at least one supported change for this catalog."
+msgstr "इस कैटलॉग के लिए कम से कम एक समर्थित बदलाव दें।"
+
+msgid "Supply only a decision: approve or reject."
+msgstr "केवल स्वीकृति या अस्वीकृति का निर्णय दें।"
+
+msgid "Table"
+msgstr "टेबल"
+
+msgid "Table Number *"
+msgstr "टेबल नंबर *"
+
+msgid "Take Order"
+msgstr "ऑर्डर लें"
+
+msgid "Thank You! Visit Again."
+msgstr "धन्यवाद! फिर पधारें।"
+
+msgid "The agent reached its tool limit. Narrow the request and retry."
+msgstr "सहायक की टूल सीमा पूरी हो गई। छोटा अनुरोध देकर फिर प्रयास करें।"
+
+msgid "The record already has these values."
+msgstr "रिकॉर्ड में ये मान पहले से हैं।"
+
+msgid "The record changed after this proposal. Request a new proposal."
+msgstr "प्रस्ताव बनने के बाद रिकॉर्ड बदल गया है। नया प्रस्ताव माँगें।"
+
+msgid "The record changed concurrently. Request a new proposal."
+msgstr "रिकॉर्ड उसी समय बदल गया। नया प्रस्ताव माँगें।"
+
+msgid "This change conflicts with an existing record. Refresh and retry."
+msgstr ""
+"यह बदलाव मौजूदा रिकॉर्ड से टकराता है। पृष्ठ ताज़ा करके फिर प्रयास करें।"
+
+msgid ""
+"This hides the bill from history. Booking and order links remain preserved."
+msgstr ""
+"इससे बिल इतिहास में छिप जाएगा। बुकिंग और ऑर्डर के संबंध सुरक्षित रहेंगे।"
+
+msgid "This proposal has already been resolved."
+msgstr "इस प्रस्ताव पर पहले ही निर्णय हो चुका है।"
+
+msgid "This turn exceeded the context limit. Start a new conversation."
+msgstr "इस अनुरोध की संदर्भ सीमा पार हो गई। नई बातचीत शुरू करें।"
+
+msgid "Time"
+msgstr "समय"
+
+msgid "To Date"
+msgstr "अंतिम तिथि"
+
+msgid "To:"
+msgstr "तक:"
+
+msgid "Today's overview and quick actions"
+msgstr "आज का अवलोकन और त्वरित कार्रवाइयाँ"
+
+msgid "Toggle menu"
+msgstr "मेन्यू खोलें या बंद करें"
+
+msgid "Tool argument is too long."
+msgstr "टूल का तर्क बहुत लंबा है।"
+
+#, python-format
+msgid "Tool argument must be %(type)s."
+msgstr "टूल के इनपुट का प्रकार %(type)s होना चाहिए।"
+
+msgid "Tool arguments contain missing or unsupported fields."
+msgstr "टूल के तर्कों में आवश्यक फ़ील्ड गायब या असमर्थित हैं।"
+
+msgid "Tool is unavailable for your role."
+msgstr "आपकी भूमिका के लिए यह टूल उपलब्ध नहीं है।"
+
+msgid "Total"
+msgstr "कुल"
+
+msgid "Total (₹)"
+msgstr "कुल (₹)"
+
+msgid "Total Bills"
+msgstr "कुल बिल"
+
+msgid "Total Revenue"
+msgstr "कुल राजस्व"
+
+msgid "Total Rooms"
+msgstr "कुल कमरे"
+
+msgid "Total ₹"
+msgstr "कुल ₹"
+
+msgid "Type"
+msgstr "प्रकार"
+
+msgid "Unsupported chat fields."
+msgstr "बातचीत में असमर्थित फ़ील्ड हैं।"
+
+msgid "Unsupported tool argument value."
+msgstr "टूल के तर्क का मान समर्थित नहीं है।"
+
+msgid "Upcoming"
+msgstr "आगामी"
+
+msgid "Upcoming Bookings"
+msgstr "आगामी बुकिंग"
+
+msgid "Upcoming Bookings — Hotel Manager"
+msgstr "आगामी बुकिंग — होटल प्रबंधक"
+
+msgid "Upcoming Parties"
+msgstr "आगामी पार्टियाँ"
+
+msgid "Update"
+msgstr "बदलें"
+
+msgid "Update failed"
+msgstr "अपडेट नहीं किया जा सका"
+
+msgid "Valid percentage required"
+msgstr "मान्य प्रतिशत आवश्यक है"
+
+msgid "Valid price is required"
+msgstr "मान्य मूल्य आवश्यक है"
+
+msgid "Veg"
+msgstr "शाकाहारी"
+
+msgid "View"
+msgstr "देखें"
+
+msgid "View All"
+msgstr "सभी देखें"
+
+msgid "View Receipt"
+msgstr "रसीद देखें"
+
+msgid "View, search and manage all bills"
+msgstr "सभी बिलों को देखें, खोजें और प्रबंधित करें"
+
+msgid "Viewing bill information"
+msgstr "बिल की जानकारी देखें"
+
+msgid "Visual overview of all rooms and their status"
+msgstr "सभी कमरों और उनकी स्थिति का दृश्य अवलोकन"
+
+msgid "Wait for the running agent request before resolving changes."
+msgstr "निर्णय लेने से पहले सहायक के चालू अनुरोध की प्रतीक्षा करें।"
+
+msgid "Wedding"
+msgstr "शादी"
+
+msgid "With Hall"
+msgstr "हॉल सहित"
+
+msgid "Without Hall"
+msgstr "हॉल के बिना"
+
+msgid "Working locally..."
+msgstr "स्थानीय रूप से काम हो रहा है..."
+
+msgid "Wrong PIN"
+msgstr "गलत पिन"
+
+msgid "Wrong PIN / गलत पिन"
+msgstr "गलत पिन"
+
+msgid "Your role cannot access the assistant."
+msgstr "आपकी भूमिका को सहायक की अनुमति नहीं है।"
+
+msgid "accessories"
+msgstr "सामग्री"
+
+msgid "accessory_id"
+msgstr "सामग्री"
+
+msgid "advance_paid"
+msgstr "अग्रिम भुगतान"
+
+msgid "applied"
+msgstr "लागू"
+
+msgid "approved"
+msgstr "स्वीकृत"
+
+msgid "assistant"
+msgstr "सहायक"
+
+msgid "boolean"
+msgstr "सही या गलत"
+
+msgid "capacity"
+msgstr "क्षमता"
+
+msgid "category_id"
+msgstr "श्रेणी"
+
+msgid "category_id is required"
+msgstr "श्रेणी आवश्यक है"
+
+msgid "check_in_date"
+msgstr "चेक-इन तिथि"
+
+msgid "check_in_date is required"
+msgstr "चेक-इन तिथि आवश्यक है"
+
+msgid "check_out_date"
+msgstr "चेक-आउट तिथि"
+
+msgid "custom_charges"
+msgstr "अतिरिक्त शुल्क"
+
+msgid "customer_name"
+msgstr "ग्राहक का नाम"
+
+msgid "customer_name is required"
+msgstr "ग्राहक का नाम आवश्यक है"
+
+msgid "customer_phone"
+msgstr "ग्राहक का फ़ोन"
+
+msgid "customer_phone is required"
+msgstr "ग्राहक का फ़ोन आवश्यक है"
+
+msgid "description_en"
+msgstr "अंग्रेज़ी विवरण"
+
+msgid "description_hi"
+msgstr "हिन्दी विवरण"
+
+msgid "display_order"
+msgstr "प्रदर्शन क्रम"
+
+msgid "e.g. 22AAAAA0000A1Z5"
+msgstr "उदाहरण: 22AAAAA0000A1Z5"
+
+msgid "e.g. DJ System"
+msgstr "उदाहरण: डीजे सिस्टम"
+
+msgid "e.g. Deluxe Room"
+msgstr "उदाहरण: डीलक्स कमरा"
+
+msgid "e.g. GST 5%, CGST+SGST 18%"
+msgstr "उदाहरण: जीएसटी 5%, सीजीएसटी+एसजीएसटी 18%"
+
+msgid "e.g. Grand Banquet Hall"
+msgstr "उदाहरण: विशाल बैंक्वेट हॉल"
+
+msgid "e.g. Grand Palace Hotel"
+msgstr "उदाहरण: ग्रैंड पैलेस होटल"
+
+msgid "expired"
+msgstr "समाप्त"
+
+msgid "failed"
+msgstr "विफल"
+
+msgid "gst_rate_id"
+msgstr "जीएसटी दर"
+
+msgid "guest_aadhaar"
+msgstr "अतिथि का आधार"
+
+msgid "guest_aadhaar is required"
+msgstr "अतिथि का आधार आवश्यक है"
+
+msgid "guest_name"
+msgstr "अतिथि का नाम"
+
+msgid "guest_name is required"
+msgstr "अतिथि का नाम आवश्यक है"
+
+msgid "guest_phone"
+msgstr "अतिथि का फ़ोन"
+
+msgid "guest_phone is required"
+msgstr "अतिथि का फ़ोन आवश्यक है"
+
+#, python-format
+msgid "h"
+msgstr "घं"
+
+msgid "hall_id"
+msgstr "हॉल"
+
+msgid "hall_id is required for with_hall type"
+msgstr "हॉल सहित बुकिंग के लिए हॉल आवश्यक है"
+
+msgid "id"
+msgstr "पहचान संख्या"
+
+msgid "integer"
+msgstr "पूर्णांक"
+
+msgid "is_active"
+msgstr "सक्रिय स्थिति"
+
+msgid "is_available"
+msgstr "उपलब्धता"
+
+msgid "is_veg"
+msgstr "शाकाहारी स्थिति"
+
+msgid "item_updates"
+msgstr "आइटम बदलाव"
+
+msgid "items"
+msgstr "आइटम"
+
+#, python-format
+msgid "kitchen"
+msgstr "रसोई"
+
+msgid "language must be en or hi."
+msgstr "भाषा अंग्रेज़ी या हिन्दी होनी चाहिए।"
+
+#, python-format
+msgid "m"
+msgstr "मि"
+
+#, python-format
+msgid "manual"
+msgstr "मैनुअल"
+
+msgid "members"
+msgstr "सदस्य"
+
+msgid "menu_item_id"
+msgstr "मेन्यू आइटम"
+
+msgid "menu_item_id is required"
+msgstr "मेन्यू आइटम आवश्यक है"
+
+msgid "menu_items"
+msgstr "मेन्यू आइटम"
+
+msgid "name_en"
+msgstr "अंग्रेज़ी नाम"
+
+msgid "name_en is required"
+msgstr "अंग्रेज़ी नाम आवश्यक है"
+
+msgid "name_hi"
+msgstr "हिन्दी नाम"
+
+msgid "night"
+msgstr "रात"
+
+msgid "notes"
+msgstr "टिप्पणियाँ"
+
+msgid "object"
+msgstr "ऑब्जेक्ट"
+
+#, python-format
+msgid "party"
+msgstr "पार्टी"
+
+msgid "party_date"
+msgstr "पार्टी की तिथि"
+
+msgid "party_date is required"
+msgstr "पार्टी की तिथि आवश्यक है"
+
+msgid "party_time"
+msgstr "पार्टी का समय"
+
+msgid "pending"
+msgstr "लंबित"
+
+msgid "percentage"
+msgstr "प्रतिशत"
+
+msgid "persons"
+msgstr "व्यक्ति"
+
+msgid "price"
+msgstr "मूल्य"
+
+msgid "price_per_hour"
+msgstr "प्रति घंटा मूल्य"
+
+msgid "price_per_night"
+msgstr "प्रति रात मूल्य"
+
+msgid "quantity"
+msgstr "मात्रा"
+
+msgid "rejected"
+msgstr "अस्वीकृत"
+
+#, python-format
+msgid "room"
+msgstr "कमरा"
+
+msgid "room_id"
+msgstr "कमरा"
+
+msgid "room_id is required"
+msgstr "कमरा आवश्यक है"
+
+msgid "room_number is required"
+msgstr "कमरा नंबर आवश्यक है"
+
+msgid "room_type_id"
+msgstr "कमरा प्रकार"
+
+msgid "room_type_id is required"
+msgstr "कमरा प्रकार आवश्यक है"
+
+msgid "string"
+msgstr "पाठ"
+
+msgid "user"
+msgstr "आप"
+
+msgid "← Back to List"
+msgstr "← सूची पर वापस"
+
+msgid "▶ Start"
+msgstr "▶ शुरू करें"
+
+msgid "✓ Done"
+msgstr "✓ तैयार"
+
+msgid "🍳 Kitchen Display"
+msgstr "🍳 रसोई डिस्प्ले"
+
+msgid "👤 Staff"
+msgstr "👤 कर्मचारी"
+
+msgid "💾 Save Settings"
+msgstr "💾 सेटिंग्स सहेजें"
+
+msgid "📱 Take Order"
+msgstr "📱 ऑर्डर लें"
+
+msgid "🔐 PIN Management"
+msgstr "🔐 पिन प्रबंधन"
+
+msgid "🔑 Admin"
+msgstr "🔑 प्रशासक"
+
+msgid "🖨️ Print"
+msgstr "🖨️ प्रिंट करें"

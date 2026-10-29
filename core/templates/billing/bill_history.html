@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Bill History — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Bill History</span>
+        <span class="lang-hi">बिल इतिहास</span>
+    </h1>
+    <p>
+        <span class="lang-en">View, search and manage all bills</span>
+        <span class="lang-hi">सभी बिलों को देखें, खोजें और प्रबंधित करें</span>
+    </p>
+</div>
+
+<div class="card">
+    <!-- Filters -->
+    <div class="filter-bar">
+        <input type="text" id="filter-search" class="form-control search-input"
+               placeholder='{% translate "Search bill # or customer…" %}'>
+        <select id="filter-type" class="form-control" style="max-width:160px">
+            <option value="">
+                <span>{% translate "All Types" %}</span>
+            </option>
+            <option value="manual">{% translate "Manual" %}</option>
+            <option value="order">{% translate "Order" %}</option>
+        </select>
+        <div class="form-inline">
+            <label class="fs-sm fw-semibold" style="white-space:nowrap">
+                <span class="lang-en">From:</span>
+                <span class="lang-hi">से:</span>
+            </label>
+            <input type="date" id="filter-from" class="form-control" style="max-width:160px">
+        </div>
+        <div class="form-inline">
+            <label class="fs-sm fw-semibold" style="white-space:nowrap">
+                <span class="lang-en">To:</span>
+                <span class="lang-hi">तक:</span>
+            </label>
+            <input type="date" id="filter-to" class="form-control" style="max-width:160px">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="BillHistory.loadBills()">
+            <span class="lang-en">Search</span>
+            <span class="lang-hi">खोजें</span>
+        </button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <span class="lang-en">Bill #</span>
+                        <span class="lang-hi">बिल #</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Date/Time</span>
+                        <span class="lang-hi">दिनांक/समय</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Customer</span>
+                        <span class="lang-hi">ग्राहक</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Items</span>
+                        <span class="lang-hi">आइटम</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Total (₹)</span>
+                        <span class="lang-hi">कुल (₹)</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Type</span>
+                        <span class="lang-hi">प्रकार</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Actions</span>
+                        <span class="lang-hi">कार्रवाइयाँ</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="bills-body">
+                <tr>
+                    <td colspan="7" class="text-center text-muted" style="padding:40px">
+                        <div class="loading-spinner"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="modal-delete">
+    <div class="modal" style="max-width:420px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Delete Bill</span>
+                <span class="lang-hi">बिल हटाएं</span>
+            </h3>
+            <button class="modal-close" onclick="Hotel.closeModal('modal-delete')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>
+                <span class="lang-en">Are you sure you want to delete bill <strong id="delete-bill-num"></strong>? This action cannot be undone.</span>
+                <span class="lang-hi">क्या आप वाकई बिल <strong id="delete-bill-num-hi"></strong> हटाना चाहते हैं? यह कार्रवाई पूर्ववत नहीं की जा सकती।</span>
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="Hotel.closeModal('modal-delete')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-danger" id="btn-confirm-delete">
+                <span class="lang-en">Delete</span>
+                <span class="lang-hi">हटाएं</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var currentPage = 1;
+    var perPage = 20;
+    var totalPages = 1;
+    var deleteBillId = null;
+
+    function loadBills(page) {
+        page = page || 1;
+        currentPage = page;
+        var params = {
+            page: page,
+            per_page: perPage,
+            search: document.getElementById('filter-search').value.trim(),
+            bill_type: document.getElementById('filter-type').value,
+            date_from: document.getElementById('filter-from').value,
+            date_to: document.getElementById('filter-to').value
+        };
+
+        H.apiCall('/api/bills/', 'GET', params)
+            .then(function (data) {
+                var bills = data.bills || [];
+                totalPages = data.total_pages || 1;
+                renderTable(bills);
+                renderPagination();
+            })
+            .catch(function () {
+                document.getElementById('bills-body').innerHTML =
+                    '<tr><td colspan="7" class="text-center text-muted" style="padding:40px">' +
+                    '<span class="lang-en">Failed to load bills</span>' +
+                    '<span class="lang-hi">बिल लोड करने में विफल</span></td></tr>';
+            });
+    }
+
+    function renderTable(bills) {
+        var tbody = document.getElementById('bills-body');
+        if (bills.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="7" class="text-center text-muted" style="padding:40px">' +
+                '<div class="empty-state"><div class="icon">📋</div>' +
+                '<p><span class="lang-en">No bills found</span>' +
+                '<span class="lang-hi">कोई बिल नहीं मिला</span></p></div></td></tr>';
+            return;
+        }
+        var html = '';
+        bills.forEach(function (b) {
+            var typeBadge = '<span class="badge badge-info">' + H.escapeHtml(gettext(b.bill_type)) + '</span>';
+            html +=
+                '<tr>' +
+                '<td><strong>' + H.escapeHtml(b.bill_number) + '</strong></td>' +
+                '<td>' + H.formatDateTime(b.created_at) + '</td>' +
+                '<td>' + H.escapeHtml(b.customer_name || '—') + '</td>' +
+                '<td>' + (b.items_count || 0) + '</td>' +
+                '<td class="fw-bold">' + H.formatCurrency(b.total) + '</td>' +
+                '<td>' + typeBadge + '</td>' +
+                '<td>' +
+                    '<div class="btn-group">' +
+                    '<a href="/billing/detail/' + b.id + '/" class="btn btn-sm btn-outline" title="View">👁️</a>' +
+                    '<button class="btn btn-sm btn-outline" onclick="BillHistory.printBill(' + b.id + ')" title="Print">🖨️</button>' +
+                    {% if is_admin %}
+                    '<button class="btn btn-sm btn-danger" onclick="BillHistory.confirmDelete(' + b.id + ',\'' + H.escapeHtml(b.bill_number) + '\')" title="Delete">🗑️</button>' +
+                    {% endif %}
+                    '</div>' +
+                '</td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    function renderPagination() {
+        var container = document.getElementById('pagination');
+        if (totalPages <= 1) { container.innerHTML = ''; return; }
+        var html = '';
+        html += '<button ' + (currentPage <= 1 ? 'disabled' : '') +
+            ' onclick="BillHistory.loadBills(' + (currentPage - 1) + ')">‹ Prev</button>';
+        var start = Math.max(1, currentPage - 2);
+        var end = Math.min(totalPages, currentPage + 2);
+        for (var i = start; i <= end; i++) {
+            html += '<button class="' + (i === currentPage ? 'active' : '') +
+                '" onclick="BillHistory.loadBills(' + i + ')">' + i + '</button>';
+        }
+        html += '<button ' + (currentPage >= totalPages ? 'disabled' : '') +
+            ' onclick="BillHistory.loadBills(' + (currentPage + 1) + ')">Next ›</button>';
+        container.innerHTML = html;
+    }
+
+    function confirmDelete(billId, billNumber) {
+        deleteBillId = billId;
+        document.getElementById('delete-bill-num').textContent = billNumber;
+        document.getElementById('delete-bill-num-hi').textContent = billNumber;
+        H.openModal('modal-delete');
+    }
+
+    function doDelete() {
+        if (!deleteBillId) return;
+        H.apiCall('/api/bill/' + deleteBillId + '/delete/', 'POST')
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Bill deleted'), 'success');
+                    H.closeModal('modal-delete');
+                    loadBills(currentPage);
+                } else {
+                    H.showToast(resp.error || gettext('Delete failed'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+    }
+
+    document.getElementById('btn-confirm-delete').addEventListener('click', doDelete);
+
+    // Enter key on search
+    document.getElementById('filter-search').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') loadBills();
+    });
+
+    // Init
+    loadBills();
+
+    window.BillHistory = {
+        loadBills: loadBills,
+        confirmDelete: confirmDelete,
+        printBill: function (id) { H.printReceipt(id); }
+    };
+})();
+</script>
+{% endblock %}

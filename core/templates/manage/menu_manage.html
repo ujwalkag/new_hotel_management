@@ -1,0 +1,497 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Menu Management — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Menu Management</span>
+        <span class="lang-hi">मेन्यू प्रबंधन</span>
+    </h1>
+    <p>
+        <span class="lang-en">Manage categories and menu items</span>
+        <span class="lang-hi">श्रेणियाँ और मेन्यू आइटम प्रबंधित करें</span>
+    </p>
+</div>
+
+<!-- Tabs -->
+<div class="tabs" id="menu-tabs">
+    <button class="tab-btn active" data-tab="tab-categories">
+        <span class="lang-en">Categories</span>
+        <span class="lang-hi">श्रेणियाँ</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-items">
+        <span class="lang-en">Menu Items</span>
+        <span class="lang-hi">मेन्यू आइटम</span>
+    </button>
+</div>
+
+<!-- ==================== Categories Tab ==================== -->
+<div id="tab-categories" class="tab-content active">
+    <div class="card">
+        <div class="card-header">
+            <h3>
+                <span class="lang-en">Categories</span>
+                <span class="lang-hi">श्रेणियाँ</span>
+            </h3>
+            <button class="btn btn-primary btn-sm" onclick="MenuManage.openCategoryModal()">
+                + <span class="lang-en">Add Category</span><span class="lang-hi">श्रेणी जोड़ें</span>
+            </button>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th><span class="lang-en">Name (EN)</span><span class="lang-hi">नाम (EN)</span></th>
+                        <th><span class="lang-en">Name (HI)</span><span class="lang-hi">नाम (HI)</span></th>
+                        <th><span class="lang-en">Order</span><span class="lang-hi">क्रम</span></th>
+                        <th><span class="lang-en">Status</span><span class="lang-hi">स्थिति</span></th>
+                        <th><span class="lang-en">Actions</span><span class="lang-hi">कार्रवाइयाँ</span></th>
+                    </tr>
+                </thead>
+                <tbody id="categories-body">
+                    <tr><td colspan="5" class="text-center"><div class="loading-spinner"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== Menu Items Tab ==================== -->
+<div id="tab-items" class="tab-content">
+    <div class="card">
+        <div class="card-header">
+            <h3>
+                <span class="lang-en">Menu Items</span>
+                <span class="lang-hi">मेन्यू आइटम</span>
+            </h3>
+            <button class="btn btn-primary btn-sm" onclick="MenuManage.openItemModal()">
+                + <span class="lang-en">Add Item</span><span class="lang-hi">आइटम जोड़ें</span>
+            </button>
+        </div>
+        <div class="filter-bar mb-2">
+            <select id="item-filter-cat" class="form-control" onchange="MenuManage.loadItems()" style="max-width:200px">
+                <option value="">{% translate "All Categories" %}</option>
+            </select>
+            <input type="text" id="item-filter-search" class="form-control search-input"
+                   placeholder='{% translate "Search items…" %}' oninput="MenuManage.debouncedLoadItems()">
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th><span class="lang-en">Name (EN)</span><span class="lang-hi">नाम (EN)</span></th>
+                        <th><span class="lang-en">Name (HI)</span><span class="lang-hi">नाम (HI)</span></th>
+                        <th><span class="lang-en">Category</span><span class="lang-hi">श्रेणी</span></th>
+                        <th><span class="lang-en">Price (₹)</span><span class="lang-hi">कीमत (₹)</span></th>
+                        <th><span class="lang-en">Available</span><span class="lang-hi">उपलब्ध</span></th>
+                        <th><span class="lang-en">Actions</span><span class="lang-hi">कार्रवाइयाँ</span></th>
+                    </tr>
+                </thead>
+                <tbody id="items-body">
+                    <tr><td colspan="7" class="text-center"><div class="loading-spinner"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== Category Modal ==================== -->
+<div class="modal-overlay" id="modal-category">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="cat-modal-title">
+                <span class="lang-en">Add Category</span>
+                <span class="lang-hi">श्रेणी जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="Hotel.closeModal('modal-category')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="cat-edit-id" value="">
+            <div class="form-group">
+                <label><span class="lang-en">Name (English)</span><span class="lang-hi">नाम (अंग्रेज़ी)</span></label>
+                <input type="text" id="cat-name-en" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label><span class="lang-en">Name (Hindi)</span><span class="lang-hi">नाम (हिन्दी)</span></label>
+                <input type="text" id="cat-name-hi" class="form-control">
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label><span class="lang-en">Display Order</span><span class="lang-hi">प्रदर्शन क्रम</span></label>
+                    <input type="number" id="cat-display-order" class="form-control" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <div class="form-check" style="height:40px;align-items:center">
+                        <input type="checkbox" id="cat-is-active" checked>
+                        <label for="cat-is-active"><span class="lang-en">Active</span><span class="lang-hi">सक्रिय</span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="Hotel.closeModal('modal-category')">
+                <span class="lang-en">Cancel</span><span class="lang-hi">रद्द</span>
+            </button>
+            <button class="btn btn-primary" id="btn-save-category">
+                <span class="lang-en">Save</span><span class="lang-hi">सहेजें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== Item Modal ==================== -->
+<div class="modal-overlay" id="modal-item">
+    <div class="modal" style="max-width:600px">
+        <div class="modal-header">
+            <h3 id="item-modal-title">
+                <span class="lang-en">Add Menu Item</span>
+                <span class="lang-hi">मेन्यू आइटम जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="Hotel.closeModal('modal-item')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="item-edit-id" value="">
+            <div class="form-group">
+                <label><span class="lang-en">Category</span><span class="lang-hi">श्रेणी</span></label>
+                <select id="item-category" class="form-control" required></select>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label><span class="lang-en">Name (English)</span><span class="lang-hi">नाम (अंग्रेज़ी)</span></label>
+                    <input type="text" id="item-name-en" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label><span class="lang-en">Name (Hindi)</span><span class="lang-hi">नाम (हिन्दी)</span></label>
+                    <input type="text" id="item-name-hi" class="form-control">
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+                <div class="form-group">
+                    <label><span class="lang-en">Price (₹)</span><span class="lang-hi">कीमत (₹)</span></label>
+                    <input type="number" id="item-price" class="form-control" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label><span class="lang-en">Display Order</span><span class="lang-hi">क्रम</span></label>
+                    <input type="number" id="item-display-order" class="form-control" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <div class="d-flex gap-2" style="height:40px;align-items:center">
+                        <div class="form-check">
+                            <input type="checkbox" id="item-is-veg" checked>
+                            <label for="item-is-veg">🟢 <span class="lang-en">Veg</span><span class="lang-hi">शाकाहारी</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label><span class="lang-en">Description (EN)</span><span class="lang-hi">विवरण (EN)</span></label>
+                    <textarea id="item-desc-en" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label><span class="lang-en">Description (HI)</span><span class="lang-hi">विवरण (HI)</span></label>
+                    <textarea id="item-desc-hi" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="form-check">
+                <input type="checkbox" id="item-is-available" checked>
+                <label for="item-is-available"><span class="lang-en">Available for ordering</span><span class="lang-hi">ऑर्डर के लिए उपलब्ध</span></label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="Hotel.closeModal('modal-item')">
+                <span class="lang-en">Cancel</span><span class="lang-hi">रद्द</span>
+            </button>
+            <button class="btn btn-primary" id="btn-save-item">
+                <span class="lang-en">Save</span><span class="lang-hi">सहेजें</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var categories = [];
+    var items = [];
+
+    // ---- Tabs ----
+    H.initTabs('#menu-tabs');
+
+    // ---- Load Categories ----
+    function loadCategories() {
+        H.apiCall('/api/menu/', 'GET')
+            .then(function (data) {
+                categories = data.categories || [];
+                items = data.items || [];
+                renderCategories();
+                populateItemCategorySelects();
+                renderItems();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load data'), 'error'); });
+    }
+
+    function renderCategories() {
+        var tbody = document.getElementById('categories-body');
+        if (categories.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted" style="padding:30px">' +
+                ("<span class=\"lang-en\">" + gettext("No categories") + "</span>" + "<span class=\"lang-hi\">" + "कोई श्रेणी नहीं" + "</span>" + "</td>" + "</tr>");
+            return;
+        }
+        var sorted = categories.slice().sort(function (a, b) { return (a.display_order || 0) - (b.display_order || 0); });
+        var html = '';
+        sorted.forEach(function (c) {
+            var statusBadge = c.is_active
+                ? ("<span class=\"badge badge-success\">" + "<span class=\"lang-en\">" + gettext("Active") + "</span>" + "<span class=\"lang-hi\">" + "सक्रिय" + "</span>" + "</span>")
+                : ("<span class=\"badge badge-secondary\">" + "<span class=\"lang-en\">" + gettext("Inactive") + "</span>" + "<span class=\"lang-hi\">" + "निष्क्रिय" + "</span>" + "</span>");
+            html +=
+                '<tr>' +
+                '<td class="fw-semibold">' + H.escapeHtml(c.name_en) + '</td>' +
+                '<td>' + H.escapeHtml(c.name_hi || '—') + '</td>' +
+                '<td>' + (c.display_order || 0) + '</td>' +
+                '<td>' + statusBadge + '</td>' +
+                '<td><div class="btn-group">' +
+                    '<button class="btn btn-sm btn-outline" onclick="MenuManage.editCategory(' + c.id + ')">✏️</button>' +
+                    '<button class="btn btn-sm btn-danger" onclick="MenuManage.deleteCategory(' + c.id + ',\'' + H.escapeHtml(c.name_en) + '\')">🗑️</button>' +
+                '</div></td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    // ---- Category CRUD ----
+    function openCategoryModal(cat) {
+        document.getElementById('cat-edit-id').value = cat ? cat.id : '';
+        document.getElementById('cat-name-en').value = cat ? cat.name_en : '';
+        document.getElementById('cat-name-hi').value = cat ? (cat.name_hi || '') : '';
+        document.getElementById('cat-display-order').value = cat ? (cat.display_order || 0) : 0;
+        document.getElementById('cat-is-active').checked = cat ? cat.is_active : true;
+        var title = document.getElementById('cat-modal-title');
+        title.innerHTML = cat
+            ? ("<span class=\"lang-en\">" + gettext("Edit Category") + "</span>" + "<span class=\"lang-hi\">" + "श्रेणी संपादित करें" + "</span>")
+            : ("<span class=\"lang-en\">" + gettext("Add Category") + "</span>" + "<span class=\"lang-hi\">" + "श्रेणी जोड़ें" + "</span>");
+        H.openModal('modal-category');
+    }
+
+    function editCategory(id) {
+        var cat = categories.find(function (c) { return c.id === id; });
+        if (cat) openCategoryModal(cat);
+    }
+
+    function saveCategory() {
+        var id = document.getElementById('cat-edit-id').value;
+        var nameEn = document.getElementById('cat-name-en').value.trim();
+        if (!nameEn) { H.showToast(gettext('Name (EN) is required'), 'warning'); return; }
+
+        var payload = {
+            name_en: nameEn,
+            name_hi: document.getElementById('cat-name-hi').value.trim(),
+            display_order: parseInt(document.getElementById('cat-display-order').value) || 0,
+            is_active: document.getElementById('cat-is-active').checked
+        };
+
+        var url = id ? '/api/menu/category/' + id + '/update/' : '/api/menu/category/';
+        H.apiCall(url, 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(id ? gettext('Category updated') : gettext('Category created'), 'success');
+                    H.closeModal('modal-category');
+                    loadCategories();
+                } else {
+                    H.showToast(resp.error || gettext('Save failed'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+    }
+
+    function deleteCategory(id, name) {
+        H.confirmAction(interpolate(gettext('Delete category "%(name)s"? Items in this category must be moved or deleted first.'), {name: name}, true), function () {
+            H.apiCall('/api/menu/category/' + id + '/delete/', 'POST')
+                .then(function (resp) {
+                    if (resp.success) { H.showToast(gettext('Category deleted'), 'success'); loadCategories(); }
+                    else H.showToast(resp.error || gettext('Delete failed'), 'error');
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    }
+
+    document.getElementById('btn-save-category').addEventListener('click', saveCategory);
+
+    // ---- Populate category selects ----
+    function populateItemCategorySelects() {
+        var filterSel = document.getElementById('item-filter-cat');
+        var formSel = document.getElementById('item-category');
+        filterSel.innerHTML = ("<option value=\"\">" + gettext("All Categories") + "</option>");
+        formSel.innerHTML = '<option value="">Select Category</option>';
+        categories.forEach(function (c) {
+            var name = H.escapeHtml(c.name_en);
+            filterSel.innerHTML += '<option value="' + c.id + '">' + name + '</option>';
+            formSel.innerHTML += '<option value="' + c.id + '">' + name + '</option>';
+        });
+    }
+
+    // ---- Items ----
+    function loadItems() {
+        renderItems();
+    }
+
+    var debouncedLoadItems = H.debounce(loadItems, 300);
+
+    function renderItems() {
+        var catFilter = document.getElementById('item-filter-cat').value;
+        var search = document.getElementById('item-filter-search').value.toLowerCase().trim();
+
+        var filtered = items.filter(function (item) {
+            if (catFilter && String(item.category_id) !== catFilter) return false;
+            if (search) {
+                var hay = (item.name_en + ' ' + (item.name_hi || '')).toLowerCase();
+                if (hay.indexOf(search) === -1) return false;
+            }
+            return true;
+        });
+
+        var tbody = document.getElementById('items-body');
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted" style="padding:30px">' +
+                ("<span class=\"lang-en\">" + gettext("No items found") + "</span>" + "<span class=\"lang-hi\">" + "कोई आइटम नहीं" + "</span>" + "</td>" + "</tr>");
+            return;
+        }
+
+        var html = '';
+        filtered.forEach(function (item) {
+            var vegBadge = '<span class="veg-badge' + (item.is_veg ? '' : ' non-veg') + '"></span>';
+            var catName = '';
+            var cat = categories.find(function (c) { return c.id === item.category_id; });
+            if (cat) catName = H.escapeHtml(cat.name_en);
+
+            html +=
+                '<tr>' +
+                '<td>' + vegBadge + '</td>' +
+                '<td class="fw-semibold">' + H.escapeHtml(item.name_en) + '</td>' +
+                '<td>' + H.escapeHtml(item.name_hi || '—') + '</td>' +
+                '<td><span class="badge badge-secondary">' + catName + '</span></td>' +
+                '<td class="fw-bold">' + H.formatCurrency(item.price) + '</td>' +
+                '<td>' +
+                    '<label class="toggle-switch">' +
+                    '<input type="checkbox"' + (item.is_available ? ' checked' : '') +
+                    ' onchange="MenuManage.toggleAvailable(' + item.id + ', this.checked)">' +
+                    '<span class="toggle-slider"></span></label>' +
+                '</td>' +
+                '<td><div class="btn-group">' +
+                    '<button class="btn btn-sm btn-outline" onclick="MenuManage.editItem(' + item.id + ')">✏️</button>' +
+                    '<button class="btn btn-sm btn-danger" onclick="MenuManage.deleteItem(' + item.id + ',\'' + H.escapeHtml(item.name_en) + '\')">🗑️</button>' +
+                '</div></td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    // ---- Item CRUD ----
+    function openItemModal(item) {
+        document.getElementById('item-edit-id').value = item ? item.id : '';
+        document.getElementById('item-category').value = item ? item.category_id : '';
+        document.getElementById('item-name-en').value = item ? item.name_en : '';
+        document.getElementById('item-name-hi').value = item ? (item.name_hi || '') : '';
+        document.getElementById('item-price').value = item ? item.price : '';
+        document.getElementById('item-display-order').value = item ? (item.display_order || 0) : 0;
+        document.getElementById('item-is-veg').checked = item ? item.is_veg : true;
+        document.getElementById('item-is-available').checked = item ? item.is_available : true;
+        document.getElementById('item-desc-en').value = item ? (item.description_en || '') : '';
+        document.getElementById('item-desc-hi').value = item ? (item.description_hi || '') : '';
+        var title = document.getElementById('item-modal-title');
+        title.innerHTML = item
+            ? ("<span class=\"lang-en\">" + gettext("Edit Item") + "</span>" + "<span class=\"lang-hi\">" + "आइटम संपादित करें" + "</span>")
+            : ("<span class=\"lang-en\">" + gettext("Add Menu Item") + "</span>" + "<span class=\"lang-hi\">" + "मेन्यू आइटम जोड़ें" + "</span>");
+        H.openModal('modal-item');
+    }
+
+    function editItem(id) {
+        var item = items.find(function (i) { return i.id === id; });
+        if (item) openItemModal(item);
+    }
+
+    function saveItem() {
+        var id = document.getElementById('item-edit-id').value;
+        var nameEn = document.getElementById('item-name-en').value.trim();
+        var catId = document.getElementById('item-category').value;
+        var price = document.getElementById('item-price').value;
+        if (!nameEn) { H.showToast(gettext('Name (EN) is required'), 'warning'); return; }
+        if (!catId) { H.showToast(gettext('Category is required'), 'warning'); return; }
+        if (!price || parseFloat(price) < 0) { H.showToast(gettext('Valid price is required'), 'warning'); return; }
+
+        var payload = {
+            category_id: parseInt(catId),
+            name_en: nameEn,
+            name_hi: document.getElementById('item-name-hi').value.trim(),
+            price: parseFloat(price),
+            display_order: parseInt(document.getElementById('item-display-order').value) || 0,
+            is_veg: document.getElementById('item-is-veg').checked,
+            is_available: document.getElementById('item-is-available').checked,
+            description_en: document.getElementById('item-desc-en').value.trim(),
+            description_hi: document.getElementById('item-desc-hi').value.trim()
+        };
+
+        var url = id ? '/api/menu/item/' + id + '/update/' : '/api/menu/item/';
+        H.apiCall(url, 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(id ? gettext('Item updated') : gettext('Item created'), 'success');
+                    H.closeModal('modal-item');
+                    loadCategories();
+                } else {
+                    H.showToast(resp.error || gettext('Save failed'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+    }
+
+    function deleteItem(id, name) {
+        H.confirmAction(gettext('Delete item "') + name + '"?', function () {
+            H.apiCall('/api/menu/item/' + id + '/delete/', 'POST')
+                .then(function (resp) {
+                    if (resp.success) { H.showToast(gettext('Item deleted'), 'success'); loadCategories(); }
+                    else H.showToast(resp.error || gettext('Delete failed'), 'error');
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    }
+
+    function toggleAvailable(id, checked) {
+        H.apiCall('/api/menu/item/' + id + '/update/', 'POST', { is_available: checked })
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(checked ? gettext('Item marked available') : gettext('Item marked unavailable'), 'success', 2000);
+                    // Update local data
+                    var item = items.find(function (i) { return i.id === id; });
+                    if (item) item.is_available = checked;
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+    }
+
+    document.getElementById('btn-save-item').addEventListener('click', saveItem);
+
+    // Init
+    loadCategories();
+
+    window.MenuManage = {
+        openCategoryModal: function () { openCategoryModal(null); },
+        editCategory: editCategory,
+        deleteCategory: deleteCategory,
+        openItemModal: function () { openItemModal(null); },
+        editItem: editItem,
+        deleteItem: deleteItem,
+        toggleAvailable: toggleAvailable,
+        loadItems: loadItems,
+        debouncedLoadItems: debouncedLoadItems
+    };
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,915 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "New Party Booking — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">New Party Booking</span>
+        <span class="lang-hi">नई पार्टी बुकिंग</span>
+    </h1>
+    <p>
+        <span class="lang-en">Create a new party booking with menu, hall and accessories</span>
+        <span class="lang-hi">मेनू, हॉल और सामग्री के साथ नई पार्टी बुकिंग बनाएं</span>
+    </p>
+</div>
+
+<div class="party-create-layout">
+    <!-- ====== Left: Form Sections ====== -->
+    <div class="party-create-main">
+
+        <!-- Section 1: Booking Type -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">1. Booking Type</span>
+                    <span class="lang-hi">1. बुकिंग प्रकार</span>
+                </h3>
+            </div>
+            <div class="party-type-selector">
+                <div class="party-type-card selected" data-type="without_hall" onclick="PartyCreate.selectType('without_hall')">
+                    <div class="party-type-icon">🎉</div>
+                    <div class="party-type-label">
+                        <span class="lang-en">Without Hall</span>
+                        <span class="lang-hi">हॉल के बिना</span>
+                    </div>
+                    <div class="party-type-desc">
+                        <span class="lang-en">Party without hall, only menu + accessories</span>
+                        <span class="lang-hi">हॉल के बिना पार्टी, केवल मेनू + सामग्री</span>
+                    </div>
+                    <div class="party-type-check">✓</div>
+                </div>
+                <div class="party-type-card" data-type="with_hall" onclick="PartyCreate.selectType('with_hall')">
+                    <div class="party-type-icon">🏛️</div>
+                    <div class="party-type-label">
+                        <span class="lang-en">With Hall</span>
+                        <span class="lang-hi">हॉल के साथ</span>
+                    </div>
+                    <div class="party-type-desc">
+                        <span class="lang-en">Includes hall selection + menu + accessories</span>
+                        <span class="lang-hi">हॉल चयन + मेनू + सामग्री शामिल</span>
+                    </div>
+                    <div class="party-type-check">✓</div>
+                </div>
+                <div class="party-type-card" data-type="custom" onclick="PartyCreate.selectType('custom')">
+                    <div class="party-type-icon">🎨</div>
+                    <div class="party-type-label">
+                        <span class="lang-en">Customised</span>
+                        <span class="lang-hi">कस्टमाइज़्ड</span>
+                    </div>
+                    <div class="party-type-desc">
+                        <span class="lang-en">Free-form with custom charges</span>
+                        <span class="lang-hi">कस्टम शुल्क के साथ मुक्त रूप</span>
+                    </div>
+                    <div class="party-type-check">✓</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Customer Info -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">2. Customer Information</span>
+                    <span class="lang-hi">2. ग्राहक जानकारी</span>
+                </h3>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Customer Name *</span>
+                        <span class="lang-hi">ग्राहक का नाम *</span>
+                    </label>
+                    <input type="text" id="pc-customer-name" class="form-control"
+                           placeholder='{% translate "Customer Name" %}'>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Phone *</span>
+                        <span class="lang-hi">फ़ोन *</span>
+                    </label>
+                    <input type="text" id="pc-customer-phone" class="form-control"
+                           placeholder='{% translate "Phone Number" %}' inputmode="tel">
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Email</span>
+                        <span class="lang-hi">ईमेल</span>
+                    </label>
+                    <input type="email" id="pc-customer-email" class="form-control"
+                           placeholder='{% translate "Optional" %}'>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Party Date *</span>
+                        <span class="lang-hi">पार्टी तिथि *</span>
+                    </label>
+                    <input type="date" id="pc-party-date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Party Time</span>
+                        <span class="lang-hi">पार्टी समय</span>
+                    </label>
+                    <input type="time" id="pc-party-time" class="form-control">
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Members Count *</span>
+                        <span class="lang-hi">सदस्य संख्या *</span>
+                    </label>
+                    <input type="number" id="pc-members" class="form-control"
+                           placeholder="e.g. 50" min="1">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Event Type</span>
+                        <span class="lang-hi">कार्यक्रम प्रकार</span>
+                    </label>
+                    <select id="pc-event-type" class="form-control">
+                        <option value="">{% translate "Select" %}</option>
+                        <option value="Birthday">{% translate "Birthday" %}</option>
+                        <option value="Anniversary">{% translate "Anniversary" %}</option>
+                        <option value="Wedding">{% translate "Wedding" %}</option>
+                        <option value="Corporate">{% translate "Corporate" %}</option>
+                        <option value="Other">{% translate "Other" %}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Advance Paid (₹)</span>
+                        <span class="lang-hi">अग्रिम भुगतान (₹)</span>
+                    </label>
+                    <input type="number" id="pc-advance" class="form-control"
+                           placeholder="0" min="0" step="1" value="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Notes</span>
+                    <span class="lang-hi">टिप्पणियाँ</span>
+                </label>
+                <textarea id="pc-notes" class="form-control" rows="2"
+                          placeholder='{% translate "Additional notes..." %}'></textarea>
+            </div>
+        </div>
+
+        <!-- Section 3: Hall Selection (only for with_hall) -->
+        <div class="card" id="section-hall" style="display:none">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">3. Hall Selection</span>
+                    <span class="lang-hi">3. हॉल चयन</span>
+                </h3>
+            </div>
+            <div id="hall-selector-grid" class="party-hall-grid">
+                <div class="empty-state" style="grid-column:1/-1">
+                    <div class="loading-spinner"></div>
+                    <p class="mt-1 fs-sm">
+                        <span class="lang-en">Loading halls…</span>
+                        <span class="lang-hi">हॉल लोड हो रहे हैं…</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Menu Selection -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en" id="menu-section-num">3</span><span class="lang-en">. Menu Selection</span>
+                    <span class="lang-hi" id="menu-section-num-hi">3</span><span class="lang-hi">. मेनू चयन</span>
+                </h3>
+            </div>
+            <!-- Menu Browser -->
+            <div class="filter-bar" style="margin-bottom:12px">
+                <select id="pc-menu-category" class="form-control" style="max-width:180px">
+                    <option value="">{% translate "All Categories" %}</option>
+                </select>
+                <div class="veg-filter" id="pc-veg-filter">
+                    <button class="active" data-veg="">
+                        <span class="lang-en">All</span><span class="lang-hi">सभी</span>
+                    </button>
+                    <button data-veg="true">🟢
+                        <span class="lang-en">Veg</span><span class="lang-hi">शाकाहारी</span>
+                    </button>
+                    <button data-veg="false">🔴
+                        <span class="lang-en">Non-Veg</span><span class="lang-hi">मांसाहारी</span>
+                    </button>
+                </div>
+                <input type="text" id="pc-menu-search" class="form-control search-input"
+                       placeholder='{% translate "Search menu..." %}'>
+            </div>
+            <div id="pc-menu-grid" class="menu-grid" style="max-height:380px;overflow-y:auto">
+                <div class="empty-state" style="grid-column:1/-1">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+
+            <!-- Selected Items Table -->
+            <div id="pc-selected-items" class="mt-2" style="display:none">
+                <h4 class="fs-sm fw-semibold mb-1" style="padding-top:12px;border-top:1px solid var(--border-light)">
+                    <span class="lang-en">Selected Items</span>
+                    <span class="lang-hi">चुने गए आइटम</span>
+                </h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><span class="lang-en">Item</span><span class="lang-hi">आइटम</span></th>
+                                <th><span class="lang-en">Price</span><span class="lang-hi">मूल्य</span></th>
+                                <th><span class="lang-en">Qty</span><span class="lang-hi">मात्रा</span></th>
+                                <th><span class="lang-en">Total</span><span class="lang-hi">कुल</span></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="pc-items-body"></tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-between align-center mt-1" style="padding-top:8px;border-top:1px solid var(--border-light)">
+                    <span class="fw-semibold">
+                        <span class="lang-en">Menu Subtotal</span>
+                        <span class="lang-hi">मेनू उप-योग</span>
+                    </span>
+                    <span class="fw-bold text-primary" id="pc-menu-subtotal">₹0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: Accessories -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en" id="acc-section-num">4</span><span class="lang-en">. Accessories</span>
+                    <span class="lang-hi" id="acc-section-num-hi">4</span><span class="lang-hi">. सामग्री</span>
+                </h3>
+            </div>
+            <div id="pc-accessories-grid" class="party-accessories-grid">
+                <div class="empty-state" style="grid-column:1/-1">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+            <div class="d-flex justify-between align-center mt-2" style="padding-top:8px;border-top:1px solid var(--border-light)">
+                <span class="fw-semibold">
+                    <span class="lang-en">Accessories Subtotal</span>
+                    <span class="lang-hi">सामग्री उप-योग</span>
+                </span>
+                <span class="fw-bold text-primary" id="pc-acc-subtotal">₹0.00</span>
+            </div>
+        </div>
+
+        <!-- Section 6: Custom Charges (only for custom type) -->
+        <div class="card" id="section-custom" style="display:none">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Custom Charges</span>
+                    <span class="lang-hi">कस्टम शुल्क</span>
+                </h3>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 2fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Amount (₹)</span>
+                        <span class="lang-hi">राशि (₹)</span>
+                    </label>
+                    <input type="number" id="pc-custom-amount" class="form-control"
+                           placeholder="0" min="0" step="1" value="0"
+                           oninput="PartyCreate.calcSummary()">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Description</span>
+                        <span class="lang-hi">विवरण</span>
+                    </label>
+                    <input type="text" id="pc-custom-desc" class="form-control"
+                           placeholder='{% translate "Describe custom charges..." %}'>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== Right: Bill Summary (sticky) ====== -->
+    <div class="party-create-sidebar">
+        <div class="card" style="position:sticky;top:24px;">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Bill Summary</span>
+                    <span class="lang-hi">बिल सारांश</span>
+                </h3>
+            </div>
+
+            <div class="bill-summary">
+                <div class="line" id="summary-hall-line" style="display:none">
+                    <span>
+                        <span class="lang-en">Hall Charges</span>
+                        <span class="lang-hi">हॉल शुल्क</span>
+                    </span>
+                    <span id="summary-hall">₹0.00</span>
+                </div>
+                <div class="line">
+                    <span>
+                        <span class="lang-en">Menu Charges</span>
+                        <span class="lang-hi">मेनू शुल्क</span>
+                    </span>
+                    <span id="summary-menu">₹0.00</span>
+                </div>
+                <div class="line">
+                    <span>
+                        <span class="lang-en">Accessories</span>
+                        <span class="lang-hi">सामग्री</span>
+                    </span>
+                    <span id="summary-acc">₹0.00</span>
+                </div>
+                <div class="line" id="summary-custom-line" style="display:none">
+                    <span>
+                        <span class="lang-en">Custom Charges</span>
+                        <span class="lang-hi">कस्टम शुल्क</span>
+                    </span>
+                    <span id="summary-custom">₹0.00</span>
+                </div>
+                <div class="line">
+                    <span>
+                        <span class="lang-en">Subtotal</span>
+                        <span class="lang-hi">उप-योग</span>
+                    </span>
+                    <span class="fw-bold" id="summary-subtotal">₹0.00</span>
+                </div>
+                <div class="line" id="summary-gst-line" style="display:none">
+                    <span>
+                        <span class="lang-en">GST</span>
+                        <span class="lang-hi">GST</span>
+                        (<span id="summary-gst-pct">0</span>%)
+                    </span>
+                    <span id="summary-gst-amount">₹0.00</span>
+                </div>
+                <div class="line total">
+                    <span>
+                        <span class="lang-en">Grand Total</span>
+                        <span class="lang-hi">कुल योग</span>
+                    </span>
+                    <span id="summary-grand-total">₹0.00</span>
+                </div>
+                <div class="line">
+                    <span>
+                        <span class="lang-en">Advance Paid</span>
+                        <span class="lang-hi">अग्रिम भुगतान</span>
+                    </span>
+                    <span id="summary-advance">₹0.00</span>
+                </div>
+                <div class="line" style="color:var(--danger);font-weight:700">
+                    <span>
+                        <span class="lang-en">Balance Due</span>
+                        <span class="lang-hi">शेष राशि</span>
+                    </span>
+                    <span id="summary-balance">₹0.00</span>
+                </div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border-light);margin:16px 0">
+
+            <!-- GST -->
+            <div class="form-check mb-1">
+                <input type="checkbox" id="pc-gst-enabled">
+                <label for="pc-gst-enabled" style="margin:0;font-weight:600;font-size:0.85rem">
+                    <span class="lang-en">Apply GST</span>
+                    <span class="lang-hi">GST लागू करें</span>
+                </label>
+            </div>
+            <select id="pc-gst-rate" class="form-control" style="display:none">
+                <option value="">{% translate "Select GST Rate" %}</option>
+            </select>
+
+            <button class="btn btn-secondary btn-lg w-100 mt-2" id="btn-create-party"
+                    onclick="PartyCreate.submit()">
+                <span class="lang-en">Create Booking</span>
+                <span class="lang-hi">बुकिंग बनाएं</span>
+            </button>
+
+            <a href="/party/" class="btn btn-outline w-100 mt-1" style="text-align:center">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+
+    // ---- State ----
+    var bookingType = 'without_hall';
+    var allMenuItems = [];
+    var allMenuCategories = [];
+    var allHalls = [];
+    var allAccessories = [];
+    var gstRates = [];
+    var selectedHallId = null;
+    var selectedHallPrice = 0;
+    var menuItems = [];  // [{menuItem, quantity}]
+    var selectedAccessories = {}; // {id: {accessory, quantity, checked}}
+
+    // ---- Booking Type Selection ----
+    function selectType(type) {
+        bookingType = type;
+        document.querySelectorAll('.party-type-card').forEach(function (c) {
+            c.classList.toggle('selected', c.getAttribute('data-type') === type);
+        });
+
+        // Show/hide hall section
+        document.getElementById('section-hall').style.display = (type === 'with_hall') ? '' : 'none';
+
+        // Show/hide custom charges section
+        document.getElementById('section-custom').style.display = (type === 'custom') ? '' : 'none';
+
+        // Update section numbers
+        var menuNum = (type === 'with_hall') ? '4' : '3';
+        var accNum = (type === 'with_hall') ? '5' : '4';
+        document.getElementById('menu-section-num').textContent = menuNum;
+        document.getElementById('menu-section-num-hi').textContent = menuNum;
+        document.getElementById('acc-section-num').textContent = accNum;
+        document.getElementById('acc-section-num-hi').textContent = accNum;
+
+        // Reset hall if not with_hall
+        if (type !== 'with_hall') {
+            selectedHallId = null;
+            selectedHallPrice = 0;
+        }
+
+        // Reset custom charges if not custom
+        if (type !== 'custom') {
+            document.getElementById('pc-custom-amount').value = '0';
+            document.getElementById('pc-custom-desc').value = '';
+        }
+
+        calcSummary();
+    }
+
+    // ---- Load Data ----
+    function loadMenu() {
+        H.apiCall('/api/menu/')
+            .then(function (data) {
+                allMenuItems = data.items || [];
+                allMenuCategories = data.categories || [];
+                populateCategoryFilter();
+                renderMenu();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load menu'), 'error'); });
+    }
+
+    function loadHalls() {
+        H.apiCall('/api/halls/')
+            .then(function (data) {
+                allHalls = (data.halls || []).filter(function (h) { return h.is_active; });
+                renderHalls();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load halls'), 'error'); });
+    }
+
+    function loadAccessories() {
+        H.apiCall('/api/accessories/')
+            .then(function (data) {
+                allAccessories = (data.accessories || []).filter(function (a) { return a.is_active; });
+                renderAccessories();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load accessories'), 'error'); });
+    }
+
+    function loadGstRates() {
+        H.apiCall('/api/gst/')
+            .then(function (data) {
+                gstRates = (data.rates || []).filter(function (r) { return r.is_active; });
+                var sel = document.getElementById('pc-gst-rate');
+                sel.innerHTML = ("<option value=\"\">" + gettext("Select GST Rate") + "</option>");
+                gstRates.forEach(function (r) {
+                    sel.innerHTML += '<option value="' + r.id + '" data-pct="' + r.percentage + '">' +
+                        H.escapeHtml(r.name) + ' (' + r.percentage + '%)' + '</option>';
+                });
+            })
+            .catch(function () {});
+    }
+
+    // ---- Menu Browser ----
+    function populateCategoryFilter() {
+        var sel = document.getElementById('pc-menu-category');
+        sel.innerHTML = ("<option value=\"\">" + gettext("All Categories") + "</option>");
+        allMenuCategories.forEach(function (c) {
+            if (!c.is_active) return;
+            var name = H.getLocalizedName(c);
+            sel.innerHTML += '<option value="' + c.id + '">' + H.escapeHtml(name) + '</option>';
+        });
+    }
+
+    function renderMenu() {
+        var catId = document.getElementById('pc-menu-category').value;
+        var search = document.getElementById('pc-menu-search').value.toLowerCase().trim();
+        var vegFilter = document.querySelector('#pc-veg-filter button.active');
+        var vegVal = vegFilter ? vegFilter.getAttribute('data-veg') : '';
+
+        var filtered = allMenuItems.filter(function (item) {
+            if (!item.is_orderable) return false;
+            if (catId && String(item.category_id) !== catId) return false;
+            if (vegVal === 'true' && !item.is_veg) return false;
+            if (vegVal === 'false' && item.is_veg) return false;
+            if (search) {
+                var hay = (item.name_en + ' ' + item.name_hi + ' ' + (item.description_en || '')).toLowerCase();
+                if (hay.indexOf(search) === -1) return false;
+            }
+            return true;
+        });
+
+        var grid = document.getElementById('pc-menu-grid');
+        if (filtered.length === 0) {
+            grid.innerHTML =
+                '<div class="empty-state" style="grid-column:1/-1;padding:24px">' +
+                '<div class="icon">🍽️</div>' +
+                ("<p>" + "<span class=\"lang-en\">" + gettext("No items found") + "</span>") +
+                '<span class="lang-hi">कोई आइटम नहीं मिला</span></p></div>';
+            return;
+        }
+
+        var html = '';
+        filtered.forEach(function (item) {
+            var vegClass = item.is_veg ? '' : ' non-veg';
+            html +=
+                '<div class="menu-card" data-id="' + item.id + '">' +
+                '<div class="menu-card-top">' +
+                '<div class="item-name">' +
+                '<span class="lang-en">' + H.escapeHtml(item.name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(item.name_hi || item.name_en) + '</span>' +
+                '</div>' +
+                '<span class="veg-badge' + vegClass + '"></span>' +
+                '</div>' +
+                '<div class="item-price">' + H.formatCurrency(item.price) + '</div>' +
+                '<button class="btn-add" onclick="PartyCreate.addMenuItem(' + item.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("+ Add") + "</span>" + "<span class=\"lang-hi\">" + "+ जोड़ें" + "</span>") +
+                '</button>' +
+                '</div>';
+        });
+        grid.innerHTML = html;
+    }
+
+    // ---- Menu Items Management ----
+    function findMenuItem(itemId) {
+        for (var i = 0; i < menuItems.length; i++) {
+            if (menuItems[i].menuItem.id === itemId) return i;
+        }
+        return -1;
+    }
+
+    function addMenuItem(itemId) {
+        var idx = findMenuItem(itemId);
+        if (idx >= 0) {
+            menuItems[idx].quantity++;
+        } else {
+            var item = allMenuItems.find(function (m) { return m.id === itemId; });
+            if (!item) return;
+            menuItems.push({ menuItem: item, quantity: 1 });
+        }
+        renderSelectedItems();
+        calcSummary();
+        H.showToast(interpolate(gettext('Added: %(name)s'), {name: H.getLocalizedName(allMenuItems.find(function(m){return m.id===itemId}))}, true), 'success', 1500);
+    }
+
+    function updateMenuQty(itemId, delta) {
+        var idx = findMenuItem(itemId);
+        if (idx < 0) return;
+        menuItems[idx].quantity += delta;
+        if (menuItems[idx].quantity <= 0) menuItems.splice(idx, 1);
+        renderSelectedItems();
+        calcSummary();
+    }
+
+    function removeMenuItem(itemId) {
+        var idx = findMenuItem(itemId);
+        if (idx >= 0) menuItems.splice(idx, 1);
+        renderSelectedItems();
+        calcSummary();
+    }
+
+    function renderSelectedItems() {
+        var container = document.getElementById('pc-selected-items');
+        var tbody = document.getElementById('pc-items-body');
+
+        if (menuItems.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+        container.style.display = '';
+
+        var html = '';
+        var menuTotal = 0;
+        menuItems.forEach(function (bi) {
+            var item = bi.menuItem;
+            var lineTotal = item.price * bi.quantity;
+            menuTotal += lineTotal;
+            html +=
+                '<tr>' +
+                '<td>' +
+                '<span class="lang-en">' + H.escapeHtml(item.name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(item.name_hi || item.name_en) + '</span>' +
+                '</td>' +
+                '<td>' + H.formatCurrency(item.price) + '</td>' +
+                '<td>' +
+                '<div class="qty-control">' +
+                '<button onclick="PartyCreate.updateMenuQty(' + item.id + ',-1)">−</button>' +
+                '<span class="qty">' + bi.quantity + '</span>' +
+                '<button onclick="PartyCreate.updateMenuQty(' + item.id + ',1)">+</button>' +
+                '</div>' +
+                '</td>' +
+                '<td class="fw-bold">' + H.formatCurrency(lineTotal) + '</td>' +
+                '<td><button class="remove-btn" onclick="PartyCreate.removeMenuItem(' + item.id + ')" title="Remove">✕</button></td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+        document.getElementById('pc-menu-subtotal').textContent = H.formatCurrency(menuTotal);
+    }
+
+    // ---- Halls ----
+    function renderHalls() {
+        var grid = document.getElementById('hall-selector-grid');
+        if (allHalls.length === 0) {
+            grid.innerHTML =
+                '<div class="empty-state" style="grid-column:1/-1;padding:24px">' +
+                '<div class="icon">🏛️</div>' +
+                '<p><span class="lang-en">No halls available</span>' +
+                '<span class="lang-hi">कोई हॉल उपलब्ध नहीं</span></p></div>';
+            return;
+        }
+
+        var html = '';
+        allHalls.forEach(function (h) {
+            html +=
+                '<div class="party-hall-card" data-id="' + h.id + '" onclick="PartyCreate.selectHall(' + h.id + ')">' +
+                '<div class="party-hall-check">✓</div>' +
+                '<div class="party-hall-name fw-semibold">' +
+                '<span class="lang-en">' + H.escapeHtml(h.name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(h.name_hi || h.name_en) + '</span>' +
+                '</div>' +
+                '<div class="party-hall-meta fs-sm text-muted">' +
+                '<span>👥 ' + h.capacity + (" " + "<span class=\"lang-en\">" + gettext("persons") + "</span>" + "<span class=\"lang-hi\">" + "व्यक्ति" + "</span>" + "</span>") +
+                '</div>' +
+                '<div class="party-hall-price fw-bold text-primary">' + H.formatCurrency(h.price) + '</div>' +
+                (h.description_en ? '<div class="party-hall-desc fs-sm text-muted">' +
+                '<span class="lang-en">' + H.escapeHtml(h.description_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(h.description_hi || h.description_en) + '</span>' +
+                '</div>' : '') +
+                '</div>';
+        });
+        grid.innerHTML = html;
+    }
+
+    function selectHall(hallId) {
+        selectedHallId = hallId;
+        var hall = allHalls.find(function (h) { return h.id === hallId; });
+        selectedHallPrice = hall ? hall.price : 0;
+
+        document.querySelectorAll('.party-hall-card').forEach(function (c) {
+            c.classList.toggle('selected', parseInt(c.getAttribute('data-id')) === hallId);
+        });
+        calcSummary();
+    }
+
+    // ---- Accessories ----
+    function renderAccessories() {
+        var grid = document.getElementById('pc-accessories-grid');
+        if (allAccessories.length === 0) {
+            grid.innerHTML =
+                '<div class="empty-state" style="grid-column:1/-1;padding:24px">' +
+                '<div class="icon">🔧</div>' +
+                '<p><span class="lang-en">No accessories available</span>' +
+                '<span class="lang-hi">कोई सामग्री उपलब्ध नहीं</span></p></div>';
+            return;
+        }
+
+        var html = '';
+        allAccessories.forEach(function (a) {
+            html +=
+                '<div class="party-acc-item">' +
+                '<div class="form-check">' +
+                '<input type="checkbox" id="acc-check-' + a.id + '" ' +
+                'onchange="PartyCreate.toggleAccessory(' + a.id + ')">' +
+                '<label for="acc-check-' + a.id + '" style="margin:0;font-weight:600;font-size:0.88rem">' +
+                '<span class="lang-en">' + H.escapeHtml(a.name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(a.name_hi || a.name_en) + '</span>' +
+                '</label>' +
+                '</div>' +
+                '<div class="d-flex align-center gap-1">' +
+                '<span class="fw-bold text-primary">' + H.formatCurrency(a.price) + '</span>' +
+                '<span class="fs-sm text-muted">/</span>' +
+                ("<label class=\"fs-sm\" style=\"margin:0\">" + "<span class=\"lang-en\">" + gettext("Qty:") + "</span>" + "<span class=\"lang-hi\">" + "मात्रा:" + "</span>" + "</label>") +
+                '<input type="number" id="acc-qty-' + a.id + '" class="form-control" ' +
+                'style="width:60px;padding:4px 8px" value="1" min="1" ' +
+                'onchange="PartyCreate.updateAccQty(' + a.id + ')">' +
+                '</div>' +
+                '</div>';
+        });
+        grid.innerHTML = html;
+    }
+
+    function toggleAccessory(accId) {
+        var checked = document.getElementById('acc-check-' + accId).checked;
+        if (checked) {
+            var acc = allAccessories.find(function (a) { return a.id === accId; });
+            var qty = parseInt(document.getElementById('acc-qty-' + accId).value) || 1;
+            selectedAccessories[accId] = { accessory: acc, quantity: qty };
+        } else {
+            delete selectedAccessories[accId];
+        }
+        calcAccSubtotal();
+        calcSummary();
+    }
+
+    function updateAccQty(accId) {
+        if (!selectedAccessories[accId]) return;
+        var qty = parseInt(document.getElementById('acc-qty-' + accId).value) || 1;
+        selectedAccessories[accId].quantity = qty;
+        calcAccSubtotal();
+        calcSummary();
+    }
+
+    function calcAccSubtotal() {
+        var total = 0;
+        Object.keys(selectedAccessories).forEach(function (id) {
+            var sa = selectedAccessories[id];
+            total += sa.accessory.price * sa.quantity;
+        });
+        document.getElementById('pc-acc-subtotal').textContent = H.formatCurrency(total);
+    }
+
+    // ---- Bill Summary Calculation ----
+    function calcSummary() {
+        var hallCharge = (bookingType === 'with_hall') ? selectedHallPrice : 0;
+        var menuCharge = 0;
+        menuItems.forEach(function (bi) { menuCharge += bi.menuItem.price * bi.quantity; });
+        var accCharge = 0;
+        Object.keys(selectedAccessories).forEach(function (id) {
+            var sa = selectedAccessories[id];
+            accCharge += sa.accessory.price * sa.quantity;
+        });
+        var customCharge = (bookingType === 'custom') ? (parseFloat(document.getElementById('pc-custom-amount').value) || 0) : 0;
+        var advance = parseFloat(document.getElementById('pc-advance').value) || 0;
+
+        var subtotal = hallCharge + menuCharge + accCharge + customCharge;
+
+        // GST
+        var gstEnabled = document.getElementById('pc-gst-enabled').checked;
+        var gstSelect = document.getElementById('pc-gst-rate');
+        var gstPct = 0;
+        var gstAmt = 0;
+        if (gstEnabled) {
+            var opt = gstSelect.selectedOptions[0];
+            if (opt && opt.value) {
+                gstPct = parseFloat(opt.getAttribute('data-pct')) || 0;
+            }
+            gstAmt = subtotal * gstPct / 100;
+        }
+        var grandTotal = subtotal + gstAmt;
+        var balance = grandTotal - advance;
+
+        // Update display
+        var el = function (id) { return document.getElementById(id); };
+        el('summary-hall-line').style.display = (bookingType === 'with_hall') ? '' : 'none';
+        el('summary-hall').textContent = H.formatCurrency(hallCharge);
+        el('summary-menu').textContent = H.formatCurrency(menuCharge);
+        el('summary-acc').textContent = H.formatCurrency(accCharge);
+        el('summary-custom-line').style.display = (bookingType === 'custom') ? '' : 'none';
+        el('summary-custom').textContent = H.formatCurrency(customCharge);
+        el('summary-subtotal').textContent = H.formatCurrency(subtotal);
+        el('summary-gst-line').style.display = (gstEnabled && gstPct > 0) ? '' : 'none';
+        el('summary-gst-pct').textContent = gstPct;
+        el('summary-gst-amount').textContent = H.formatCurrency(gstAmt);
+        el('summary-grand-total').textContent = H.formatCurrency(grandTotal);
+        el('summary-advance').textContent = H.formatCurrency(advance);
+        el('summary-balance').textContent = H.formatCurrency(balance);
+    }
+
+    // ---- Submit ----
+    function submit() {
+        var nameEl = document.getElementById('pc-customer-name');
+        var phoneEl = document.getElementById('pc-customer-phone');
+        var dateEl = document.getElementById('pc-party-date');
+        var membersEl = document.getElementById('pc-members');
+
+        var valid = true;
+        if (!H.validateRequired(nameEl)) valid = false;
+        if (!H.validateRequired(phoneEl)) valid = false;
+        if (!H.validateRequired(dateEl)) valid = false;
+        if (!H.validateRequired(membersEl)) valid = false;
+
+        if (bookingType === 'with_hall' && !selectedHallId) {
+            H.showToast(gettext('Please select a hall'), 'error');
+            valid = false;
+        }
+
+        if (!valid) return;
+
+        var btn = document.getElementById('btn-create-party');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        var gstEnabled = document.getElementById('pc-gst-enabled').checked;
+        var gstSelect = document.getElementById('pc-gst-rate');
+        var gstRateId = gstEnabled && gstSelect.value ? parseInt(gstSelect.value) : null;
+
+        var items = menuItems.map(function (bi) {
+            return {
+                menu_item_id: bi.menuItem.id,
+                quantity: bi.quantity,
+                price: bi.menuItem.price
+            };
+        });
+
+        var accList = [];
+        Object.keys(selectedAccessories).forEach(function (id) {
+            var sa = selectedAccessories[id];
+            accList.push({
+                accessory_id: sa.accessory.id,
+                quantity: sa.quantity,
+                price: sa.accessory.price
+            });
+        });
+
+        var payload = {
+            booking_type: bookingType,
+            customer_name: nameEl.value.trim(),
+            customer_phone: phoneEl.value.trim(),
+            customer_email: document.getElementById('pc-customer-email').value.trim(),
+            party_date: dateEl.value,
+            party_time: document.getElementById('pc-party-time').value || '',
+            members: parseInt(membersEl.value),
+            event_type: document.getElementById('pc-event-type').value,
+            advance_paid: parseFloat(document.getElementById('pc-advance').value) || 0,
+            notes: document.getElementById('pc-notes').value.trim(),
+            hall_id: (bookingType === 'with_hall') ? selectedHallId : null,
+            menu_items: items,
+            accessories: accList,
+            custom_charges: (bookingType === 'custom') ? (parseFloat(document.getElementById('pc-custom-amount').value) || 0) : 0,
+            custom_charges_note: (bookingType === 'custom') ? document.getElementById('pc-custom-desc').value.trim() : '',
+            gst_rate_id: gstRateId
+        };
+
+        H.apiCall('/api/party/create/', 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Party booking created!'), 'success');
+                    window.location.href = '/party/' + resp.booking_id + '/';
+                } else {
+                    H.showToast(resp.error || gettext('Failed to create booking'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Create Booking") + "</span>" + "<span class=\"lang-hi\">" + "बुकिंग बनाएं" + "</span>");
+            });
+    }
+
+    // ---- Event Bindings ----
+    document.getElementById('pc-menu-category').addEventListener('change', renderMenu);
+    document.getElementById('pc-menu-search').addEventListener('input', H.debounce(renderMenu, 250));
+
+    document.querySelectorAll('#pc-veg-filter button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('#pc-veg-filter button').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            renderMenu();
+        });
+    });
+
+    document.getElementById('pc-gst-enabled').addEventListener('change', function () {
+        document.getElementById('pc-gst-rate').style.display = this.checked ? '' : 'none';
+        calcSummary();
+    });
+    document.getElementById('pc-gst-rate').addEventListener('change', calcSummary);
+    document.getElementById('pc-advance').addEventListener('input', calcSummary);
+
+    // ---- Init ----
+    loadMenu();
+    loadHalls();
+    loadAccessories();
+    loadGstRates();
+
+    // Public API
+    window.PartyCreate = {
+        selectType: selectType,
+        addMenuItem: addMenuItem,
+        updateMenuQty: updateMenuQty,
+        removeMenuItem: removeMenuItem,
+        selectHall: selectHall,
+        toggleAccessory: toggleAccessory,
+        updateAccQty: updateAccQty,
+        calcSummary: calcSummary,
+        submit: submit
+    };
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% load i18n %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ current_language|default:'hi' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}{% translate "Hotel Manager" %}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body data-lang="{{ current_language|default:'hi' }}" data-role="{{ user_role|default:'staff' }}">
+
+    <!-- Mobile sidebar toggle -->
+    <button class="sidebar-toggle" aria-label='{% translate "Toggle menu" %}'>☰</button>
+    <div class="sidebar-backdrop"></div>
+
+    <div class="app-wrapper">
+        <!-- ======== Sidebar ======== -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="hotel-logo">🏨</div>
+                <h2>
+                    <span class="lang-en">{{ hotel_name }}</span>
+                    <span class="lang-hi">{{ hotel_name_hi }}</span>
+                </h2>
+                <div class="subtitle">
+                    {% if is_admin %}
+                    <span class="role-badge admin-badge">{% translate "🔑 Admin" %}</span>
+                    {% else %}
+                    <span class="role-badge staff-badge">{% translate "👤 Staff" %}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="/assistant/" class="nav-item">
+                    <span class="nav-icon">AI</span>
+                    <span><span class="lang-en">Hotel Assistant</span><span class="lang-hi">होटल सहायक</span></span>
+                </a>
+                <!-- Dashboard -->
+                <div class="nav-section">
+                    <a href="/" class="nav-item">
+                        <span class="nav-icon">📊</span>
+                        <span>
+                            <span class="lang-en">Dashboard</span>
+                            <span class="lang-hi">डैशबोर्ड</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Restaurant Billing -->
+                <div class="nav-section">
+                    <div class="nav-section-title">
+                        <span class="lang-en">Billing</span>
+                        <span class="lang-hi">बिलिंग</span>
+                    </div>
+                    <a href="/billing/manual/" class="nav-item">
+                        <span class="nav-icon">🧾</span>
+                        <span>
+                            <span class="lang-en">Manual Bill</span>
+                            <span class="lang-hi">मैनुअल बिल</span>
+                        </span>
+                    </a>
+                    <a href="/billing/history/" class="nav-item">
+                        <span class="nav-icon">📋</span>
+                        <span>
+                            <span class="lang-en">Bill History</span>
+                            <span class="lang-hi">बिल इतिहास</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Kitchen -->
+                <div class="nav-section">
+                    <div class="nav-section-title">
+                        <span class="lang-en">Kitchen</span>
+                        <span class="lang-hi">रसोई</span>
+                    </div>
+                    <a href="/kitchen/display/" class="nav-item">
+                        <span class="nav-icon">🖥️</span>
+                        <span>
+                            <span class="lang-en">Kitchen Display</span>
+                            <span class="lang-hi">रसोई डिस्प्ले</span>
+                        </span>
+                    </a>
+                    <a href="/kitchen/orders/" class="nav-item">
+                        <span class="nav-icon">📱</span>
+                        <span>
+                            <span class="lang-en">Order App</span>
+                            <span class="lang-hi">ऑर्डर ऐप</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Rooms -->
+                <div class="nav-section">
+                    <div class="nav-section-title">
+                        <span class="lang-en">Rooms</span>
+                        <span class="lang-hi">कमरे</span>
+                    </div>
+                    <a href="/rooms/" class="nav-item">
+                        <span class="nav-icon">🏠</span>
+                        <span>
+                            <span class="lang-en">Room Dashboard</span>
+                            <span class="lang-hi">कमरा डैशबोर्ड</span>
+                        </span>
+                    </a>
+                    <a href="/rooms/upcoming/" class="nav-item">
+                        <span class="nav-icon">📅</span>
+                        <span>
+                            <span class="lang-en">Upcoming Bookings</span>
+                            <span class="lang-hi">आगामी बुकिंग</span>
+                        </span>
+                    </a>
+                    {% if is_admin %}
+                    <a href="/rooms/types/" class="nav-item">
+                        <span class="nav-icon">🏷️</span>
+                        <span>
+                            <span class="lang-en">Room Types</span>
+                            <span class="lang-hi">कमरा प्रकार</span>
+                        </span>
+                        <span class="admin-only-tag">{% translate "Admin" %}</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Party -->
+                <div class="nav-section">
+                    <div class="nav-section-title">
+                        <span class="lang-en">Party</span>
+                        <span class="lang-hi">पार्टी</span>
+                    </div>
+                    <a href="/party/" class="nav-item">
+                        <span class="nav-icon">🎉</span>
+                        <span>
+                            <span class="lang-en">Party Bookings</span>
+                            <span class="lang-hi">पार्टी बुकिंग</span>
+                        </span>
+                    </a>
+                    <a href="/party/create/" class="nav-item">
+                        <span class="nav-icon">➕</span>
+                        <span>
+                            <span class="lang-en">New Booking</span>
+                            <span class="lang-hi">नई बुकिंग</span>
+                        </span>
+                    </a>
+                    {% if is_admin %}
+                    <a href="/party/halls/" class="nav-item">
+                        <span class="nav-icon">🏛️</span>
+                        <span>
+                            <span class="lang-en">Manage Halls</span>
+                            <span class="lang-hi">हॉल प्रबंधन</span>
+                        </span>
+                        <span class="admin-only-tag">{% translate "Admin" %}</span>
+                    </a>
+                    <a href="/party/accessories/" class="nav-item">
+                        <span class="nav-icon">🔧</span>
+                        <span>
+                            <span class="lang-en">Accessories</span>
+                            <span class="lang-hi">सामग्री</span>
+                        </span>
+                        <span class="admin-only-tag">{% translate "Admin" %}</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Management (Admin Only) -->
+                {% if is_admin %}
+                <div class="nav-section" id="managementSection">
+                    <div class="nav-section-title">
+                        <span class="lang-en">Management</span>
+                        <span class="lang-hi">प्रबंधन</span>
+                        <span class="admin-only-tag">{% translate "Admin" %}</span>
+                    </div>
+                    <a href="/manage/menu/" class="nav-item">
+                        <span class="nav-icon">🍽️</span>
+                        <span>
+                            <span class="lang-en">Menu</span>
+                            <span class="lang-hi">मेन्यू</span>
+                        </span>
+                    </a>
+                    <a href="/manage/gst/" class="nav-item">
+                        <span class="nav-icon">💰</span>
+                        <span>
+                            <span class="lang-en">GST Rates</span>
+                            <span class="lang-hi">GST दरें</span>
+                        </span>
+                    </a>
+                    <a href="/manage/settings/" class="nav-item">
+                        <span class="nav-icon">⚙️</span>
+                        <span>
+                            <span class="lang-en">Settings</span>
+                            <span class="lang-hi">सेटिंग्स</span>
+                        </span>
+                    </a>
+                </div>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="lang-toggle">
+                    <button data-lang="en" class="{% if current_language == 'en' %}active{% endif %}">EN</button>
+                    <button data-lang="hi" class="{% if current_language == 'hi' %}active{% endif %}">हिं</button>
+                </div>
+                <a href="/auth/logout/" class="logout-btn" title='{% translate "Logout" %}'>
+                    🚪 <span class="lang-en">Logout</span><span class="lang-hi">लॉगआउट</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ======== Main Content ======== -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="{% url 'javascript-catalog' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

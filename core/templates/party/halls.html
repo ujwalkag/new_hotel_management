@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Manage Halls — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Manage Party Halls</span>
+        <span class="lang-hi">पार्टी हॉल प्रबंधन</span>
+    </h1>
+    <p>
+        <span class="lang-en">Add, edit and manage party halls</span>
+        <span class="lang-hi">पार्टी हॉल जोड़ें, संपादित करें और प्रबंधित करें</span>
+    </p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Party Halls</span>
+            <span class="lang-hi">पार्टी हॉल</span>
+        </h3>
+        <button class="btn btn-primary btn-sm" onclick="PartyHalls.openAddModal()">
+            <span class="lang-en">+ Add Hall</span>
+            <span class="lang-hi">+ हॉल जोड़ें</span>
+        </button>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <span class="lang-en">Name (EN)</span>
+                        <span class="lang-hi">नाम (EN)</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Name (HI)</span>
+                        <span class="lang-hi">नाम (HI)</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Capacity</span>
+                        <span class="lang-hi">क्षमता</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Price (₹)</span>
+                        <span class="lang-hi">मूल्य (₹)</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Status</span>
+                        <span class="lang-hi">स्थिति</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Actions</span>
+                        <span class="lang-hi">कार्रवाई</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="halls-body">
+                <tr>
+                    <td colspan="6" class="text-center text-muted" style="padding:32px">
+                        <div class="loading-spinner"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add / Edit Hall Modal -->
+<div id="modal-hall" class="modal-overlay">
+    <div class="modal" style="max-width:520px">
+        <div class="modal-header">
+            <h3 id="modal-hall-title">
+                <span class="lang-en">Add Hall</span>
+                <span class="lang-hi">हॉल जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-hall')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="hall-edit-id" value="">
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Name (English) *</span>
+                        <span class="lang-hi">नाम (अंग्रेज़ी) *</span>
+                    </label>
+                    <input type="text" id="hall-name-en" class="form-control"
+                           placeholder='{% translate "e.g. Grand Banquet Hall" %}'>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Name (Hindi) *</span>
+                        <span class="lang-hi">नाम (हिंदी) *</span>
+                    </label>
+                    <input type="text" id="hall-name-hi" class="form-control"
+                           placeholder="उदा. ग्रैंड बैंक्वेट हॉल">
+                </div>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Capacity (persons) *</span>
+                        <span class="lang-hi">क्षमता (व्यक्ति) *</span>
+                    </label>
+                    <input type="number" id="hall-capacity" class="form-control"
+                           placeholder="e.g. 100" min="1">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Price (₹) *</span>
+                        <span class="lang-hi">मूल्य (₹) *</span>
+                    </label>
+                    <input type="number" id="hall-price" class="form-control"
+                           placeholder="e.g. 15000" min="0" step="1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Description (English)</span>
+                    <span class="lang-hi">विवरण (अंग्रेज़ी)</span>
+                </label>
+                <textarea id="hall-desc-en" class="form-control" rows="2"
+                          placeholder='{% translate "Optional description..." %}'></textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Description (Hindi)</span>
+                    <span class="lang-hi">विवरण (हिंदी)</span>
+                </label>
+                <textarea id="hall-desc-hi" class="form-control" rows="2"
+                          placeholder="वैकल्पिक विवरण..."></textarea>
+            </div>
+            <div class="form-check">
+                <input type="checkbox" id="hall-active" checked>
+                <label for="hall-active" style="margin:0;font-weight:600;font-size:0.85rem">
+                    <span class="lang-en">Active</span>
+                    <span class="lang-hi">सक्रिय</span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-hall')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-save-hall" onclick="PartyHalls.save()">
+                <span class="lang-en">Save</span>
+                <span class="lang-hi">सहेजें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="modal-delete-hall" class="modal-overlay">
+    <div class="modal" style="max-width:400px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Delete Hall</span>
+                <span class="lang-hi">हॉल हटाएं</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-delete-hall')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>
+                <span class="lang-en">Are you sure you want to delete "<strong id="delete-hall-name"></strong>"? This cannot be undone.</span>
+                <span class="lang-hi">क्या आप "<strong id="delete-hall-name-hi"></strong>" को हटाना चाहते हैं? यह पूर्ववत नहीं किया जा सकता।</span>
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-delete-hall')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-danger" id="btn-confirm-delete-hall" onclick="PartyHalls.confirmDelete()">
+                <span class="lang-en">Delete</span>
+                <span class="lang-hi">हटाएं</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var allHalls = [];
+    var deleteId = null;
+
+    // ---- Load Halls ----
+    function loadHalls() {
+        H.apiCall('/api/halls/')
+            .then(function (data) {
+                allHalls = data.halls || [];
+                renderTable();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load halls'), 'error'); });
+    }
+
+    // ---- Render Table ----
+    function renderTable() {
+        var tbody = document.getElementById('halls-body');
+        if (allHalls.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">' +
+                '<div class="empty-state"><div class="icon">🏛️</div>' +
+                '<p><span class="lang-en">No halls yet</span>' +
+                '<span class="lang-hi">अभी तक कोई हॉल नहीं</span></p></div>' +
+                '</td></tr>';
+            return;
+        }
+        var html = '';
+        allHalls.forEach(function (h) {
+            var statusBadge = h.is_active
+                ? ("<span class=\"badge badge-success\">" + "<span class=\"lang-en\">" + gettext("Active") + "</span>" + "<span class=\"lang-hi\">" + "सक्रिय" + "</span>" + "</span>")
+                : ("<span class=\"badge badge-secondary\">" + "<span class=\"lang-en\">" + gettext("Inactive") + "</span>" + "<span class=\"lang-hi\">" + "निष्क्रिय" + "</span>" + "</span>");
+
+            html +=
+                '<tr>' +
+                '<td class="fw-semibold">' + H.escapeHtml(h.name_en) + '</td>' +
+                '<td>' + H.escapeHtml(h.name_hi || '—') + '</td>' +
+                '<td>' + h.capacity + (" " + "<span class=\"fs-sm text-muted\">" + "<span class=\"lang-en\">" + gettext("persons") + "</span>" + "<span class=\"lang-hi\">" + "व्यक्ति" + "</span>" + "</span>" + "</td>") +
+                '<td class="fw-bold">' + H.formatCurrency(h.price) + '</td>' +
+                '<td>' + statusBadge + '</td>' +
+                '<td>' +
+                '<div class="btn-group">' +
+                '<button class="btn btn-outline btn-sm" onclick="PartyHalls.openEditModal(' + h.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("Edit") + "</span>" + "<span class=\"lang-hi\">" + "संपादन" + "</span>") +
+                '</button>' +
+                '<button class="btn btn-danger btn-sm" onclick="PartyHalls.openDeleteModal(' + h.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>") +
+                '</button>' +
+                '</div>' +
+                '</td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    // ---- Open Add Modal ----
+    function openAddModal() {
+        document.getElementById('hall-edit-id').value = '';
+        document.getElementById('hall-name-en').value = '';
+        document.getElementById('hall-name-hi').value = '';
+        document.getElementById('hall-capacity').value = '';
+        document.getElementById('hall-price').value = '';
+        document.getElementById('hall-desc-en').value = '';
+        document.getElementById('hall-desc-hi').value = '';
+        document.getElementById('hall-active').checked = true;
+        document.getElementById('modal-hall-title').innerHTML =
+            ("<span class=\"lang-en\">" + gettext("Add Hall") + "</span>" + "<span class=\"lang-hi\">" + "हॉल जोड़ें" + "</span>");
+        H.openModal('modal-hall');
+    }
+
+    // ---- Open Edit Modal ----
+    function openEditModal(id) {
+        var h = allHalls.find(function (x) { return x.id === id; });
+        if (!h) return;
+        document.getElementById('hall-edit-id').value = h.id;
+        document.getElementById('hall-name-en').value = h.name_en || '';
+        document.getElementById('hall-name-hi').value = h.name_hi || '';
+        document.getElementById('hall-capacity').value = h.capacity || '';
+        document.getElementById('hall-price').value = h.price || '';
+        document.getElementById('hall-desc-en').value = h.description_en || '';
+        document.getElementById('hall-desc-hi').value = h.description_hi || '';
+        document.getElementById('hall-active').checked = h.is_active !== false;
+        document.getElementById('modal-hall-title').innerHTML =
+            ("<span class=\"lang-en\">" + gettext("Edit Hall") + "</span>" + "<span class=\"lang-hi\">" + "हॉल संपादित करें" + "</span>");
+        H.openModal('modal-hall');
+    }
+
+    // ---- Save ----
+    function save() {
+        var nameEnEl = document.getElementById('hall-name-en');
+        var nameHiEl = document.getElementById('hall-name-hi');
+        var capacityEl = document.getElementById('hall-capacity');
+        var priceEl = document.getElementById('hall-price');
+
+        var valid = true;
+        if (!H.validateRequired(nameEnEl)) valid = false;
+        if (!H.validateRequired(nameHiEl)) valid = false;
+        if (!H.validateRequired(capacityEl)) valid = false;
+        if (!H.validateRequired(priceEl)) valid = false;
+        if (!valid) return;
+
+        var editId = document.getElementById('hall-edit-id').value;
+        var payload = {
+            name_en: nameEnEl.value.trim(),
+            name_hi: nameHiEl.value.trim(),
+            capacity: parseInt(capacityEl.value),
+            price: parseFloat(priceEl.value),
+            description_en: document.getElementById('hall-desc-en').value.trim(),
+            description_hi: document.getElementById('hall-desc-hi').value.trim(),
+            is_active: document.getElementById('hall-active').checked
+        };
+
+        var url = editId ? '/api/halls/' + editId + '/update/' : '/api/halls/create/';
+        var btn = document.getElementById('btn-save-hall');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall(url, 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(editId ? gettext('Hall updated!') : gettext('Hall created!'), 'success');
+                    H.closeModal('modal-hall');
+                    loadHalls();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to save'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Save") + "</span>" + "<span class=\"lang-hi\">" + "सहेजें" + "</span>");
+            });
+    }
+
+    // ---- Delete ----
+    function openDeleteModal(id) {
+        deleteId = id;
+        var h = allHalls.find(function (x) { return x.id === id; });
+        if (!h) return;
+        document.getElementById('delete-hall-name').textContent = h.name_en;
+        document.getElementById('delete-hall-name-hi').textContent = h.name_hi || h.name_en;
+        H.openModal('modal-delete-hall');
+    }
+
+    function confirmDelete() {
+        if (!deleteId) return;
+        var btn = document.getElementById('btn-confirm-delete-hall');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/halls/' + deleteId + '/delete/', 'POST')
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Hall deleted'), 'success');
+                    H.closeModal('modal-delete-hall');
+                    deleteId = null;
+                    loadHalls();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to delete'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>");
+            });
+    }
+
+    // ---- Init ----
+    loadHalls();
+
+    window.PartyHalls = {
+        openAddModal: openAddModal,
+        openEditModal: openEditModal,
+        save: save,
+        openDeleteModal: openDeleteModal,
+        confirmDelete: confirmDelete
+    };
+})();
+</script>
+{% endblock %}

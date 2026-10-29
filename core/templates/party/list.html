@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Party Bookings — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Party Bookings</span>
+        <span class="lang-hi">पार्टी बुकिंग</span>
+    </h1>
+    <p>
+        <span class="lang-en">Manage all party bookings and events</span>
+        <span class="lang-hi">सभी पार्टी बुकिंग और कार्यक्रम प्रबंधित करें</span>
+    </p>
+</div>
+
+<!-- Filter Bar -->
+<div class="card">
+    <div class="filter-bar" style="margin-bottom:0">
+        <select id="filter-status" class="form-control" style="max-width:180px">
+            <option value="">
+                <span>{% translate "All Status" %}</span>
+            </option>
+            <option value="upcoming">{% translate "Upcoming" %}</option>
+            <option value="ongoing">{% translate "Ongoing" %}</option>
+            <option value="completed">{% translate "Completed" %}</option>
+            <option value="billed">{% translate "Billed" %}</option>
+            <option value="cancelled">{% translate "Cancelled" %}</option>
+        </select>
+        <select id="filter-type" class="form-control" style="max-width:180px">
+            <option value="">
+                <span>{% translate "All Types" %}</span>
+            </option>
+            <option value="without_hall">{% translate "Without Hall" %}</option>
+            <option value="with_hall">{% translate "With Hall" %}</option>
+            <option value="custom">{% translate "Customised" %}</option>
+        </select>
+        <input type="date" id="filter-date-from" class="form-control" style="max-width:160px"
+               title='{% translate "From Date" %}'>
+        <input type="date" id="filter-date-to" class="form-control" style="max-width:160px"
+               title='{% translate "To Date" %}'>
+        <input type="text" id="filter-search" class="form-control search-input"
+               placeholder='{% translate "Search name or phone..." %}'>
+        <div style="margin-left:auto">
+            <a href="/party/create/" class="btn btn-primary btn-sm">
+                <span class="lang-en">+ New Party Booking</span>
+                <span class="lang-hi">+ नई पार्टी बुकिंग</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Bookings Table -->
+<div class="card">
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <span class="lang-en">Booking #</span>
+                        <span class="lang-hi">बुकिंग #</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Type</span>
+                        <span class="lang-hi">प्रकार</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Customer</span>
+                        <span class="lang-hi">ग्राहक</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Phone</span>
+                        <span class="lang-hi">फ़ोन</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Date</span>
+                        <span class="lang-hi">तिथि</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Members</span>
+                        <span class="lang-hi">सदस्य</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Hall</span>
+                        <span class="lang-hi">हॉल</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Total ₹</span>
+                        <span class="lang-hi">कुल ₹</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Status</span>
+                        <span class="lang-hi">स्थिति</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Actions</span>
+                        <span class="lang-hi">कार्रवाई</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="party-bookings-body">
+                {% for b in bookings %}
+                <tr class="party-row"
+                    data-status="{{ b.status }}"
+                    data-type="{{ b.booking_type }}"
+                    data-name="{{ b.customer_name|lower }}"
+                    data-phone="{{ b.customer_phone }}"
+                    data-date="{{ b.party_date|date:'Y-m-d' }}">
+                    <td>
+                        <a href="/party/{{ b.id }}/" class="fw-semibold">{{ b.booking_number }}</a>
+                    </td>
+                    <td>
+                        {% if b.booking_type == 'without_hall' %}
+                        <span class="badge party-type-badge type-without-hall">
+                            <span class="lang-en">Without Hall</span>
+                            <span class="lang-hi">हॉल के बिना</span>
+                        </span>
+                        {% elif b.booking_type == 'with_hall' %}
+                        <span class="badge party-type-badge type-with-hall">
+                            <span class="lang-en">With Hall</span>
+                            <span class="lang-hi">हॉल के साथ</span>
+                        </span>
+                        {% else %}
+                        <span class="badge party-type-badge type-custom">
+                            <span class="lang-en">Customised</span>
+                            <span class="lang-hi">कस्टमाइज़्ड</span>
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-semibold">{{ b.customer_name }}</td>
+                    <td>{{ b.customer_phone }}</td>
+                    <td>{{ b.party_date|date:"d M Y" }}</td>
+                    <td>{{ b.members }}</td>
+                    <td>{% if b.hall and current_language == 'hi' %}{{ b.hall.name_hi|default:b.hall.name_en }}{% else %}{{ b.hall.name_en|default:"—" }}{% endif %}</td>
+                    <td class="fw-bold">₹{{ b.total|floatformat:2 }}</td>
+                    <td>
+                        {% if b.status == 'upcoming' %}
+                        <span class="badge party-status-badge status-upcoming">
+                            <span class="lang-en">Upcoming</span><span class="lang-hi">आगामी</span>
+                        </span>
+                        {% elif b.status == 'ongoing' %}
+                        <span class="badge party-status-badge status-ongoing">
+                            <span class="lang-en">Ongoing</span><span class="lang-hi">चालू</span>
+                        </span>
+                        {% elif b.status == 'completed' %}
+                        <span class="badge party-status-badge status-completed">
+                            <span class="lang-en">Completed</span><span class="lang-hi">पूर्ण</span>
+                        </span>
+                        {% elif b.status == 'billed' %}
+                        <span class="badge party-status-badge status-billed">
+                            <span class="lang-en">Billed</span><span class="lang-hi">बिल बनाया</span>
+                        </span>
+                        {% elif b.status == 'cancelled' %}
+                        <span class="badge party-status-badge status-cancelled">
+                            <span class="lang-en">Cancelled</span><span class="lang-hi">रद्द</span>
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="/party/{{ b.id }}/" class="btn btn-outline btn-sm">
+                                <span class="lang-en">View</span><span class="lang-hi">देखें</span>
+                            </a>
+                            {% if is_admin and b.status != 'billed' and b.status != 'cancelled' %}
+                            <a href="/party/{{ b.id }}/edit/" class="btn btn-outline btn-sm">
+                                <span class="lang-en">Edit</span><span class="lang-hi">संपादन</span>
+                            </a>
+                            <button class="btn btn-danger btn-sm"
+                                    onclick="PartyList.openDeleteModal({{ b.id }}, '{{ b.booking_number|escapejs }}')">
+                                <span class="lang-en">Delete</span><span class="lang-hi">हटाएं</span>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr id="empty-row">
+                    <td colspan="10" class="text-center text-muted" style="padding:32px">
+                        <div class="empty-state">
+                            <div class="icon">🎉</div>
+                            <p>
+                                <span class="lang-en">No party bookings yet</span>
+                                <span class="lang-hi">अभी तक कोई पार्टी बुकिंग नहीं</span>
+                            </p>
+                            <a href="/party/create/" class="btn btn-primary btn-sm">
+                                <span class="lang-en">Create First Booking</span>
+                                <span class="lang-hi">पहली बुकिंग बनाएं</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="modal-delete-party" class="modal-overlay">
+    <div class="modal" style="max-width:400px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Delete Party Booking</span>
+                <span class="lang-hi">पार्टी बुकिंग हटाएं</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-delete-party')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>
+                <span class="lang-en">Are you sure you want to delete booking "<strong id="delete-party-number"></strong>"? This cannot be undone.</span>
+                <span class="lang-hi">क्या आप बुकिंग "<strong id="delete-party-number-hi"></strong>" को हटाना चाहते हैं? यह पूर्ववत नहीं किया जा सकता।</span>
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-delete-party')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-danger" id="btn-confirm-delete-party" onclick="PartyList.confirmDelete()">
+                <span class="lang-en">Delete</span>
+                <span class="lang-hi">हटाएं</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var deleteId = null;
+
+    // ---- Client-side Filtering ----
+    function filterRows() {
+        var statusVal = document.getElementById('filter-status').value;
+        var typeVal = document.getElementById('filter-type').value;
+        var dateFrom = document.getElementById('filter-date-from').value;
+        var dateTo = document.getElementById('filter-date-to').value;
+        var search = document.getElementById('filter-search').value.toLowerCase().trim();
+
+        var rows = document.querySelectorAll('.party-row');
+        var visibleCount = 0;
+
+        rows.forEach(function (row) {
+            var show = true;
+            if (statusVal && row.getAttribute('data-status') !== statusVal) show = false;
+            if (typeVal && row.getAttribute('data-type') !== typeVal) show = false;
+            if (dateFrom && row.getAttribute('data-date') < dateFrom) show = false;
+            if (dateTo && row.getAttribute('data-date') > dateTo) show = false;
+            if (search) {
+                var name = row.getAttribute('data-name') || '';
+                var phone = row.getAttribute('data-phone') || '';
+                if (name.indexOf(search) === -1 && phone.indexOf(search) === -1) show = false;
+            }
+            row.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+        });
+
+        var emptyRow = document.getElementById('empty-row');
+        if (emptyRow) {
+            emptyRow.style.display = (rows.length === 0) ? '' : 'none';
+        }
+    }
+
+    // ---- Delete ----
+    function openDeleteModal(id, number) {
+        deleteId = id;
+        document.getElementById('delete-party-number').textContent = number;
+        document.getElementById('delete-party-number-hi').textContent = number;
+        H.openModal('modal-delete-party');
+    }
+
+    function confirmDelete() {
+        if (!deleteId) return;
+        var btn = document.getElementById('btn-confirm-delete-party');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/party/' + deleteId + '/delete/', 'POST')
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Party booking deleted'), 'success');
+                    H.closeModal('modal-delete-party');
+                    window.location.reload();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to delete'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>");
+            });
+    }
+
+    // ---- Event Bindings ----
+    document.getElementById('filter-status').addEventListener('change', filterRows);
+    document.getElementById('filter-type').addEventListener('change', filterRows);
+    document.getElementById('filter-date-from').addEventListener('change', filterRows);
+    document.getElementById('filter-date-to').addEventListener('change', filterRows);
+    document.getElementById('filter-search').addEventListener('input', H.debounce(filterRows, 250));
+
+    // Public
+    window.PartyList = {
+        openDeleteModal: openDeleteModal,
+        confirmDelete: confirmDelete
+    };
+})();
+</script>
+{% endblock %}

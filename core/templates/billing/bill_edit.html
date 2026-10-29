@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Edit Bill" %}{% endblock %}
+{% block content %}
+<h1><span class="lang-en">Edit</span><span class="lang-hi">संपादन</span> {{ bill.bill_number }}</h1>
+{% if bill.bill_type != 'manual' %}
+<p>{% translate "Linked bills cannot be edited after billing." %}</p>
+{% else %}
+<form id="bill-edit" class="card">
+    <label>{% translate "Customer" %} <input class="form-control" id="customer" value="{{ bill.customer_name }}" maxlength="200"></label>
+    <label>{% translate "Phone" %} <input class="form-control" id="phone" value="{{ bill.customer_phone }}" maxlength="15"></label>
+    <label>{% translate "Notes" %} <textarea class="form-control" id="notes">{{ bill.notes }}</textarea></label>
+    <label>{% translate "GST" %} <select id="gst" class="form-control">
+        <option value="">{% translate "No GST" %}</option>
+        {% for rate in gst_rates %}<option value="{{ rate.id }}" {% if bill.gst_rate_id == rate.id %}selected{% endif %}>{{ rate.name }}</option>{% endfor %}
+    </select></label>
+    <table class="table"><thead><tr><th>{% translate "Item" %}</th><th>{% translate "Quantity" %}</th><th>{% translate "Price" %}</th><th>{% translate "Remove" %}</th></tr></thead>
+    <tbody id="edit-items">{% for item in bill_items %}
+        <tr class="bill-item" data-menu="{{ item.menu_item_id|default_if_none:'' }}" data-name="{{ item.item_name_en }}" data-name-hi="{{ item.item_name_hi }}">
+            <td>{% if current_language == 'hi' %}{{ item.item_name_hi|default:item.item_name_en }}{% else %}{{ item.item_name_en }}{% endif %}</td>
+            <td><input class="quantity form-control" type="number" min="1" step="1" required value="{{ item.quantity }}"></td>
+            <td><input class="price form-control" type="number" min="0" step="0.01" required value="{{ item.price }}"></td>
+            <td><input type="checkbox" class="remove"></td>
+        </tr>
+    {% endfor %}</tbody></table>
+    <label>{% translate "Add menu item" %}
+        <select id="add-menu-item" class="form-control">
+            <option value="">{% translate "Select" %}</option>
+            {% for category in categories %}<optgroup label="{% if current_language == 'hi' %}{{ category.name_hi|default:category.name_en }}{% else %}{{ category.name_en }}{% endif %}">
+            {% for item in category.items.all %}{% if item.is_available %}
+            <option value="{{ item.id }}" data-name="{{ item.name_en }}" data-name-hi="{{ item.name_hi }}" data-price="{{ item.price }}">{% if current_language == 'hi' %}{{ item.name_hi|default:item.name_en }}{% else %}{{ item.name_en }}{% endif %}</option>
+            {% endif %}{% endfor %}</optgroup>{% endfor %}
+        </select>
+    </label>
+    <button type="button" id="add-item" class="btn btn-outline">{% translate "Add" %}</button>
+    <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
+    <a class="btn btn-outline" href="/billing/detail/{{ bill.id }}/">{% translate "Cancel" %}</a>
+</form>
+<template id="new-item">
+    <tr class="bill-item"><td></td>
+        <td><input class="quantity form-control" type="number" min="1" step="1" required value="1"></td>
+        <td><input class="price form-control" type="number" min="0" step="0.01" required></td>
+        <td><input class="remove" type="checkbox"></td>
+    </tr>
+</template>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+var form = document.getElementById('bill-edit');
+if (form) document.getElementById('add-item').addEventListener('click', function () {
+    var select = document.getElementById('add-menu-item');
+    if (!select.value) return;
+    var option = select.selectedOptions[0];
+    var row = document.getElementById('new-item').content.firstElementChild.cloneNode(true);
+    row.dataset.menu = option.value;
+    row.dataset.name = option.dataset.name;
+    row.dataset.nameHi = option.dataset.nameHi;
+    row.querySelector('td').textContent = option.textContent;
+    row.querySelector('.price').value = option.dataset.price;
+    document.getElementById('edit-items').appendChild(row);
+});
+if (form) form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var items = [];
+    form.querySelectorAll('.bill-item').forEach(function (row) {
+        if (row.querySelector('.remove').checked) return;
+        var item = {
+            item_name_en: row.dataset.name, item_name_hi: row.dataset.nameHi,
+            quantity: Number(row.querySelector('.quantity').value), price: row.querySelector('.price').value
+        };
+        if (row.dataset.menu) item.menu_item_id = Number(row.dataset.menu);
+        items.push(item);
+    });
+    Hotel.apiCall('/api/bill/{{ bill.id }}/update/', 'POST', {
+        customer_name: document.getElementById('customer').value,
+        customer_phone: document.getElementById('phone').value,
+        notes: document.getElementById('notes').value,
+        gst_rate_id: document.getElementById('gst').value, items: items
+    }).then(function () { window.location.href = '/billing/detail/{{ bill.id }}/'; })
+      .catch(function (error) { Hotel.showToast(error.message, 'error'); });
+});
+</script>
+{% endblock %}

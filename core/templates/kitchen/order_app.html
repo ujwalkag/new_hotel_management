@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Order App — Hotel Manager" %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Minimal layout for mobile — hide sidebar on small screens automatically */
+    @media (max-width: 768px) {
+        .sidebar, .sidebar-toggle, .sidebar-backdrop { display: none !important; }
+        .main-content { margin-left: 0 !important; padding: 12px !important; padding-bottom: 80px !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-app-layout">
+    <div class="page-header">
+        <h1>
+            <span class="lang-en">📱 Take Order</span>
+            <span class="lang-hi">📱 ऑर्डर लें</span>
+        </h1>
+    </div>
+
+    <!-- Table / Customer Info -->
+    <div class="card">
+        <div class="table-input-bar">
+            <div class="form-group mb-0" style="flex:1">
+                <label class="fs-sm">
+                    <span class="lang-en">Table Number *</span>
+                    <span class="lang-hi">टेबल नंबर *</span>
+                </label>
+                <input type="text" id="table-number" class="form-control" placeholder="e.g. 5" required>
+            </div>
+            <div class="form-group mb-0" style="flex:1">
+                <label class="fs-sm">
+                    <span class="lang-en">Customer Name</span>
+                    <span class="lang-hi">ग्राहक का नाम</span>
+                </label>
+                <input type="text" id="order-customer" class="form-control" placeholder='{% translate "Optional" %}'>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="category-tabs" id="category-tabs">
+        <button class="category-tab active" data-cat="">
+            <span class="lang-en">All</span><span class="lang-hi">सभी</span>
+        </button>
+    </div>
+
+    <!-- Menu Items -->
+    <div class="order-menu-grid" id="order-menu-grid">
+        <div style="grid-column:1/-1;text-align:center;padding:30px">
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Active Orders Section -->
+    <div class="active-orders-section mt-3">
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Active Orders</span>
+                    <span class="lang-hi">सक्रिय ऑर्डर</span>
+                </h3>
+                <span class="badge badge-info" id="active-count">0</span>
+            </div>
+            <div id="active-orders-list">
+                <div class="empty-state" style="padding:20px">
+                    <p class="fs-sm">
+                        <span class="lang-en">No active orders</span>
+                        <span class="lang-hi">कोई सक्रिय ऑर्डर नहीं</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Sheet: Current Order -->
+<div class="current-order-sheet" id="order-sheet">
+    <div class="order-sheet-handle" id="order-sheet-handle">
+        <span class="handle-title">
+            <span class="lang-en">Current Order</span>
+            <span class="lang-hi">वर्तमान ऑर्डर</span>
+        </span>
+        <span class="handle-count" id="sheet-item-count">0</span>
+    </div>
+    <div class="order-sheet-body" id="order-sheet-body">
+        <div id="current-order-items"></div>
+    </div>
+    <div class="order-sheet-footer">
+        <div class="total-row">
+            <span><span class="lang-en">Total</span><span class="lang-hi">कुल</span></span>
+            <span id="sheet-total">₹0.00</span>
+        </div>
+        <button class="btn btn-secondary btn-lg w-100" id="btn-place-order" disabled>
+            <span class="lang-en">Place Order</span>
+            <span class="lang-hi">ऑर्डर दें</span>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var allItems = [];
+    var allCategories = [];
+    var orderItems = [];  // [{menuItem, quantity, notes}]
+    var activeCat = '';
+    var pollTimer = null;
+
+    // ---- Load Menu ----
+    function loadMenu() {
+        H.apiCall('/api/menu/')
+            .then(function (data) {
+                allItems = (data.items || []).filter(function (i) { return i.is_orderable; });
+                allCategories = (data.categories || []).filter(function (c) { return c.is_active; });
+                renderCategoryTabs();
+                renderMenuItems();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load menu'), 'error'); });
+    }
+
+    // ---- Category Tabs ----
+    function renderCategoryTabs() {
+        var container = document.getElementById('category-tabs');
+        var html = '<button class="category-tab active" data-cat="" onclick="OrderApp.filterCat(this, \'\')">' +
+            ("<span class=\"lang-en\">" + gettext("All") + "</span>" + "<span class=\"lang-hi\">" + "सभी" + "</span>" + "</button>");
+        allCategories.forEach(function (c) {
+            var name = H.getLocalizedName(c);
+            html += '<button class="category-tab" data-cat="' + c.id + '" onclick="OrderApp.filterCat(this, \'' + c.id + '\')">' +
+                H.escapeHtml(name) + '</button>';
+        });
+        container.innerHTML = html;
+    }
+
+    function filterCat(btn, catId) {
+        activeCat = catId;
+        document.querySelectorAll('.category-tab').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderMenuItems();
+    }
+
+    // ---- Menu Grid ----
+    function renderMenuItems() {
+        var filtered = allItems.filter(function (item) {
+            if (activeCat && String(item.category_id) !== String(activeCat)) return false;
+            return true;
+        });
+
+        var grid = document.getElementById('order-menu-grid');
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px" class="text-muted">' +
+                ("<span class=\"lang-en\">" + gettext("No items") + "</span>" + "<span class=\"lang-hi\">" + "कोई आइटम नहीं" + "</span>" + "</div>");
+            return;
+        }
+
+        var html = '';
+        filtered.forEach(function (item) {
+            var vegClass = item.is_veg ? '' : ' non-veg';
+            html +=
+                '<div class="order-item-card" onclick="OrderApp.addToOrder(' + item.id + ')">' +
+                  '<div class="card-row">' +
+                    '<div class="item-name">' +
+                      '<span class="lang-en">' + H.escapeHtml(item.name_en) + '</span>' +
+                      '<span class="lang-hi">' + H.escapeHtml(item.name_hi || item.name_en) + '</span>' +
+                    '</div>' +
+                    '<span class="veg-badge' + vegClass + '"></span>' +
+                  '</div>' +
+                  '<div class="item-price">' + H.formatCurrency(item.price) + '</div>' +
+                '</div>';
+        });
+        grid.innerHTML = html;
+    }
+
+    // ---- Current Order Management ----
+    function addToOrder(itemId) {
+        var idx = orderItems.findIndex(function (oi) { return oi.menuItem.id === itemId; });
+        if (idx >= 0) {
+            orderItems[idx].quantity++;
+        } else {
+            var item = allItems.find(function (m) { return m.id === itemId; });
+            if (!item) return;
+            orderItems.push({ menuItem: item, quantity: 1, notes: '' });
+        }
+        renderCurrentOrder();
+        // Expand sheet
+        document.getElementById('order-sheet').classList.add('expanded');
+    }
+
+    function updateOrderQty(itemId, delta) {
+        var idx = orderItems.findIndex(function (oi) { return oi.menuItem.id === itemId; });
+        if (idx < 0) return;
+        orderItems[idx].quantity += delta;
+        if (orderItems[idx].quantity <= 0) orderItems.splice(idx, 1);
+        renderCurrentOrder();
+    }
+
+    function removeFromOrder(itemId) {
+        orderItems = orderItems.filter(function (oi) { return oi.menuItem.id !== itemId; });
+        renderCurrentOrder();
+    }
+
+    function setItemNotes(itemId, notes) {
+        var oi = orderItems.find(function (o) { return o.menuItem.id === itemId; });
+        if (oi) oi.notes = notes;
+    }
+
+    function renderCurrentOrder() {
+        var container = document.getElementById('current-order-items');
+        var countEl = document.getElementById('sheet-item-count');
+        var totalEl = document.getElementById('sheet-total');
+        var btnPlace = document.getElementById('btn-place-order');
+
+        if (orderItems.length === 0) {
+            container.innerHTML =
+                '<div class="empty-state" style="padding:16px 0">' +
+                '<p class="fs-sm text-muted"><span class="lang-en">Tap items to add</span>' +
+                '<span class="lang-hi">जोड़ने के लिए आइटम टैप करें</span></p></div>';
+            countEl.textContent = '0';
+            totalEl.textContent = '₹0.00';
+            btnPlace.disabled = true;
+            return;
+        }
+
+        var total = 0;
+        var totalQty = 0;
+        var html = '';
+        orderItems.forEach(function (oi) {
+            var item = oi.menuItem;
+            var lineTotal = item.price * oi.quantity;
+            total += lineTotal;
+            totalQty += oi.quantity;
+            html +=
+                '<div class="bill-item">' +
+                  '<div class="item-info">' +
+                    '<div class="name">' +
+                      '<span class="lang-en">' + H.escapeHtml(item.name_en) + '</span>' +
+                      '<span class="lang-hi">' + H.escapeHtml(item.name_hi || item.name_en) + '</span>' +
+                    '</div>' +
+                    '<input type="text" class="form-control" style="font-size:0.75rem;padding:4px 8px;margin-top:4px" ' +
+                        'placeholder="Notes…" value="' + H.escapeHtml(oi.notes) + '" ' +
+                        'onchange="OrderApp.setItemNotes(' + item.id + ', this.value)">' +
+                  '</div>' +
+                  '<div class="qty-control">' +
+                    '<button onclick="OrderApp.updateOrderQty(' + item.id + ',-1)">−</button>' +
+                    '<span class="qty">' + oi.quantity + '</span>' +
+                    '<button onclick="OrderApp.updateOrderQty(' + item.id + ',1)">+</button>' +
+                  '</div>' +
+                  '<span class="item-total">' + H.formatCurrency(lineTotal) + '</span>' +
+                  '<button class="remove-btn" onclick="OrderApp.removeFromOrder(' + item.id + ')">✕</button>' +
+                '</div>';
+        });
+        container.innerHTML = html;
+        countEl.textContent = totalQty;
+        totalEl.textContent = H.formatCurrency(total);
+        btnPlace.disabled = false;
+    }
+
+    // ---- Place Order ----
+    function placeOrder() {
+        var tableNum = document.getElementById('table-number').value.trim();
+        if (!tableNum) {
+            H.showToast(gettext('Please enter a table number'), 'warning');
+            document.getElementById('table-number').focus();
+            document.getElementById('table-number').classList.add('error');
+            return;
+        }
+        document.getElementById('table-number').classList.remove('error');
+
+        if (orderItems.length === 0) {
+            H.showToast(gettext('Add items to the order first'), 'warning');
+            return;
+        }
+
+        var btn = document.getElementById('btn-place-order');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner" style="width:20px;height:20px;border-width:2px"></span>';
+
+        var items = orderItems.map(function (oi) {
+            return {
+                menu_item_id: oi.menuItem.id,
+                quantity: oi.quantity,
+                price: oi.menuItem.price,
+                notes: oi.notes
+            };
+        });
+
+        var payload = {
+            table_number: tableNum,
+            customer_name: document.getElementById('order-customer').value.trim(),
+            items: items
+        };
+
+        H.apiCall('/api/order/create/', 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(interpolate(gettext('Order #%(number)s placed!'), {number: resp.order_number || resp.order_id}, true), 'success');
+                    orderItems = [];
+                    renderCurrentOrder();
+                    document.getElementById('order-sheet').classList.remove('expanded');
+                    loadActiveOrders();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to place order'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Place Order") + "</span>" + "<span class=\"lang-hi\">" + "ऑर्डर दें" + "</span>");
+            });
+    }
+
+    // ---- Active Orders ----
+    function loadActiveOrders() {
+        H.apiCall('/api/orders/', 'GET', { status: 'new,preparing' })
+            .then(function (data) {
+                var orders = data.orders || [];
+                renderActiveOrders(orders);
+            })
+            .catch(function () {});
+    }
+
+    function renderActiveOrders(orders) {
+        var container = document.getElementById('active-orders-list');
+        var countEl = document.getElementById('active-count');
+        countEl.textContent = orders.length;
+
+        if (orders.length === 0) {
+            container.innerHTML =
+                '<div class="empty-state" style="padding:20px">' +
+                ("<p class=\"fs-sm\">" + "<span class=\"lang-en\">" + gettext("No active orders") + "</span>") +
+                '<span class="lang-hi">कोई सक्रिय ऑर्डर नहीं</span></p></div>';
+            return;
+        }
+
+        var lang = H.getCurrentLang();
+        var html = '';
+        orders.forEach(function (order) {
+            var statusBadge = '';
+            if (order.status === 'new') statusBadge = ("<span class=\"badge badge-info\">" + gettext("New") + "</span>");
+            else if (order.status === 'preparing') statusBadge = ("<span class=\"badge badge-warning\">" + gettext("Preparing") + "</span>");
+            else statusBadge = '<span class="badge badge-secondary">' + order.status + '</span>';
+
+            var itemNames = (order.items || []).map(function (it) {
+                var name = lang === 'hi' ? (it.item_name_hi || it.item_name_en) : it.item_name_en;
+                return it.quantity + '× ' + name;
+            }).join(', ');
+
+            var actionsHtml = '';
+            if (order.status === 'new') {
+                actionsHtml +=
+                    '<button class="btn btn-sm btn-secondary" onclick="OrderApp.changeStatus(' + order.id + ',\'preparing\')">' +
+                    ("<span class=\"lang-en\">" + gettext("Start Preparing") + "</span>" + "<span class=\"lang-hi\">" + "बनाना शुरू करें" + "</span>" + "</button>");
+            }
+            if (order.status === 'preparing') {
+                actionsHtml +=
+                    '<button class="btn btn-sm btn-success" onclick="OrderApp.changeStatus(' + order.id + ',\'done\')">' +
+                    ("<span class=\"lang-en\">" + gettext("Mark Done") + "</span>" + "<span class=\"lang-hi\">" + "तैयार" + "</span>" + "</button>");
+            }
+            if (order.status === 'new' || order.status === 'preparing') {
+                actionsHtml +=
+                    '<button class="btn btn-sm btn-outline" onclick="OrderApp.changeStatus(' + order.id + ',\'cancelled\')">' +
+                    ("<span class=\"lang-en\">" + gettext("Cancel") + "</span>" + "<span class=\"lang-hi\">" + "रद्द" + "</span>" + "</button>");
+            }
+
+            html +=
+                '<div class="active-order-card">' +
+                  '<div class="active-order-header">' +
+                    '<span class="order-id">#' + H.escapeHtml(order.order_number) +
+                    (" — " + "<span class=\"lang-en\">" + gettext("Table") + "</span>" + "<span class=\"lang-hi\">" + "टेबल" + "</span>" + " ") +
+                    H.escapeHtml(order.table_number || '?') + '</span>' +
+                    statusBadge +
+                  '</div>' +
+                  '<div class="active-order-items">' + H.escapeHtml(itemNames) + '</div>' +
+                  '<div class="fs-sm text-muted mb-1">' + H.timeAgo(order.created_at) + '</div>' +
+                  '<div class="active-order-actions">' + actionsHtml + '</div>' +
+                '</div>';
+        });
+        container.innerHTML = html;
+    }
+
+    function changeStatus(orderId, newStatus) {
+        H.apiCall('/api/order/' + orderId + '/update/', 'POST', { status: newStatus })
+            .then(function (resp) {
+                if (resp.success) {
+                    var msg = newStatus === 'cancelled' ? gettext('Order cancelled') : gettext('Order updated');
+                    H.showToast(msg, 'success');
+                    loadActiveOrders();
+                } else {
+                    H.showToast(resp.error || gettext('Update failed'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+    }
+
+    // ---- Bottom Sheet Toggle ----
+    var handle = document.getElementById('order-sheet-handle');
+    var sheet = document.getElementById('order-sheet');
+    handle.addEventListener('click', function () {
+        sheet.classList.toggle('expanded');
+    });
+
+    // ---- Place Order Button ----
+    document.getElementById('btn-place-order').addEventListener('click', placeOrder);
+
+    // ---- Init ----
+    loadMenu();
+    loadActiveOrders();
+    pollTimer = setInterval(loadActiveOrders, 5000);
+
+    window.addEventListener('beforeunload', function () {
+        if (pollTimer) clearInterval(pollTimer);
+    });
+
+    window.OrderApp = {
+        filterCat: filterCat,
+        addToOrder: addToOrder,
+        updateOrderQty: updateOrderQty,
+        removeFromOrder: removeFromOrder,
+        setItemNotes: setItemNotes,
+        changeStatus: changeStatus
+    };
+})();
+</script>
+{% endblock %}

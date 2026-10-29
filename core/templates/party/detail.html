@@ -1,0 +1,1022 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Party Booking #" %}{{ booking.booking_number }} — {% translate "Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Party Booking #{{ booking.booking_number }}</span>
+        <span class="lang-hi">पार्टी बुकिंग #{{ booking.booking_number }}</span>
+    </h1>
+    <p>
+        <span class="lang-en">{{ booking.customer_name }} — {{ booking.party_date|date:"d M Y" }}</span>
+        <span class="lang-hi">{{ booking.customer_name }} — {{ booking.party_date|date:"d M Y" }}</span>
+    </p>
+</div>
+
+<!-- Header Info Bar -->
+<div class="card">
+    <div class="d-flex align-center justify-between" style="flex-wrap:wrap;gap:12px">
+        <div class="d-flex align-center gap-2">
+            <span class="fw-bold" style="font-size:1.15rem">
+                <span class="lang-en">Booking #{{ booking.booking_number }}</span>
+                <span class="lang-hi">बुकिंग #{{ booking.booking_number }}</span>
+            </span>
+            <!-- Status Badge -->
+            {% if booking.status == 'upcoming' %}
+            <span class="badge party-status-badge status-upcoming">
+                <span class="lang-en">Upcoming</span><span class="lang-hi">आगामी</span>
+            </span>
+            {% elif booking.status == 'ongoing' %}
+            <span class="badge party-status-badge status-ongoing">
+                <span class="lang-en">Ongoing</span><span class="lang-hi">चालू</span>
+            </span>
+            {% elif booking.status == 'completed' %}
+            <span class="badge party-status-badge status-completed">
+                <span class="lang-en">Completed</span><span class="lang-hi">पूर्ण</span>
+            </span>
+            {% elif booking.status == 'billed' %}
+            <span class="badge party-status-badge status-billed">
+                <span class="lang-en">Billed</span><span class="lang-hi">बिल बनाया</span>
+            </span>
+            {% elif booking.status == 'cancelled' %}
+            <span class="badge party-status-badge status-cancelled">
+                <span class="lang-en">Cancelled</span><span class="lang-hi">रद्द</span>
+            </span>
+            {% endif %}
+            <!-- Type Badge -->
+            {% if booking.booking_type == 'without_hall' %}
+            <span class="badge party-type-badge type-without-hall">
+                <span class="lang-en">Without Hall</span><span class="lang-hi">हॉल के बिना</span>
+            </span>
+            {% elif booking.booking_type == 'with_hall' %}
+            <span class="badge party-type-badge type-with-hall">
+                <span class="lang-en">With Hall</span><span class="lang-hi">हॉल के साथ</span>
+            </span>
+            {% else %}
+            <span class="badge party-type-badge type-custom">
+                <span class="lang-en">Customised</span><span class="lang-hi">कस्टमाइज़्ड</span>
+            </span>
+            {% endif %}
+        </div>
+        <div class="btn-group">
+            <a href="/party/" class="btn btn-outline btn-sm">
+                <span class="lang-en">← Back to List</span>
+                <span class="lang-hi">← सूची पर वापस</span>
+            </a>
+            {% if is_admin and booking.status != 'billed' and booking.status != 'cancelled' %}
+            <button class="btn btn-danger btn-sm" onclick="PartyDetail.cancelBooking()">
+                <span class="lang-en">Cancel Booking</span>
+                <span class="lang-hi">बुकिंग रद्द करें</span>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if booking.status == 'billed' %}
+<!-- ====== Billed — Readonly ====== -->
+<div class="booking-detail-layout">
+    <div class="booking-detail-main">
+        <!-- Customer Info -->
+        <div class="card">
+            <div class="card-header">
+                <h3><span class="lang-en">Customer Information</span><span class="lang-hi">ग्राहक जानकारी</span></h3>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+                <div>
+                    <div class="fs-sm text-muted"><span class="lang-en">Name</span><span class="lang-hi">नाम</span></div>
+                    <div class="fw-semibold">{{ booking.customer_name }}</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted"><span class="lang-en">Phone</span><span class="lang-hi">फ़ोन</span></div>
+                    <div class="fw-semibold">{{ booking.customer_phone }}</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted"><span class="lang-en">Date</span><span class="lang-hi">तिथि</span></div>
+                    <div class="fw-semibold">{{ booking.party_date|date:"d M Y" }}</div>
+                </div>
+            </div>
+            <div class="mt-2">
+                <a href="/billing/receipt/{{ booking.bill_id }}/" class="btn btn-primary">
+                    <span class="lang-en">View Receipt</span>
+                    <span class="lang-hi">रसीद देखें</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="booking-detail-sidebar"></div>
+</div>
+
+{% else %}
+<!-- ====== Active Booking Layout ====== -->
+<div class="booking-detail-layout">
+    <!-- Left Column -->
+    <div class="booking-detail-main">
+
+        <!-- Section 1: Customer Info -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Customer Information</span>
+                    <span class="lang-hi">ग्राहक जानकारी</span>
+                </h3>
+                {% if is_admin %}
+                <button class="btn btn-outline btn-sm" onclick="PartyDetail.openEditCustomerModal()">
+                    <span class="lang-en">Edit</span>
+                    <span class="lang-hi">संपादन</span>
+                </button>
+                {% endif %}
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+                <div class="form-group mb-0">
+                    <label class="fs-sm text-muted">
+                        <span class="lang-en">Customer Name</span><span class="lang-hi">ग्राहक का नाम</span>
+                    </label>
+                    <div class="fw-semibold" id="detail-name">{{ booking.customer_name }}</div>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="fs-sm text-muted">
+                        <span class="lang-en">Phone</span><span class="lang-hi">फ़ोन</span>
+                    </label>
+                    <div class="fw-semibold" id="detail-phone">{{ booking.customer_phone }}</div>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="fs-sm text-muted">
+                        <span class="lang-en">Email</span><span class="lang-hi">ईमेल</span>
+                    </label>
+                    <div id="detail-email">{{ booking.customer_email|default:"—" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Party Details -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Party Details</span>
+                    <span class="lang-hi">पार्टी विवरण</span>
+                </h3>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr 1fr 1fr">
+                <div>
+                    <div class="fs-sm text-muted"><span class="lang-en">Date</span><span class="lang-hi">तिथि</span></div>
+                    <div class="fw-semibold">{{ booking.party_date|date:"d M Y" }}</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted"><span class="lang-en">Time</span><span class="lang-hi">समय</span></div>
+                    <div class="fw-semibold">{{ booking.party_time|default:"—" }}</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted"><span class="lang-en">Members</span><span class="lang-hi">सदस्य</span></div>
+                    <div class="fw-bold text-primary">{{ booking.members }}</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted"><span class="lang-en">Event Type</span><span class="lang-hi">कार्यक्रम</span></div>
+                    <div class="fw-semibold">{% if booking.event_type %}{% translate booking.event_type %}{% else %}—{% endif %}</div>
+                </div>
+            </div>
+            {% if booking.booking_type == 'with_hall' and booking.hall %}
+            <div class="mt-2" style="padding-top:12px;border-top:1px solid var(--border-light)">
+                <div class="fs-sm text-muted mb-1"><span class="lang-en">Hall</span><span class="lang-hi">हॉल</span></div>
+                <div class="d-flex align-center gap-2">
+                    <span class="fw-semibold">
+                        <span class="lang-en">{{ booking.hall.name_en }}</span>
+                        <span class="lang-hi">{{ booking.hall.name_hi|default:booking.hall.name_en }}</span>
+                    </span>
+                    <span class="fs-sm text-muted">(👥 {{ booking.hall.capacity }})</span>
+                    <span class="fw-bold text-primary">{{ booking.hall_price|floatformat:2 }} ₹</span>
+                </div>
+            </div>
+            {% endif %}
+            {% if booking.advance_paid %}
+            <div class="mt-2" style="padding-top:12px;border-top:1px solid var(--border-light)">
+                <div class="d-flex justify-between align-center">
+                    <span class="fw-semibold"><span class="lang-en">Advance Paid</span><span class="lang-hi">अग्रिम भुगतान</span></span>
+                    <span class="fw-bold text-primary" style="font-size:1.1rem">₹{{ booking.advance_paid|floatformat:2 }}</span>
+                </div>
+            </div>
+            {% endif %}
+            {% if booking.notes %}
+            <div class="mt-2" style="padding-top:12px;border-top:1px solid var(--border-light)">
+                <label class="fs-sm text-muted"><span class="lang-en">Notes</span><span class="lang-hi">टिप्पणियाँ</span></label>
+                <div>{{ booking.notes }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Section 3: Menu Items -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Menu Items</span>
+                    <span class="lang-hi">मेनू आइटम</span>
+                </h3>
+                <button class="btn btn-primary btn-sm" onclick="PartyDetail.openMenuModal()">
+                    <span class="lang-en">+ Add Menu Items</span>
+                    <span class="lang-hi">+ मेनू आइटम जोड़ें</span>
+                </button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><span class="lang-en">Item</span><span class="lang-hi">आइटम</span></th>
+                            <th><span class="lang-en">Qty</span><span class="lang-hi">मात्रा</span></th>
+                            <th><span class="lang-en">Price</span><span class="lang-hi">मूल्य</span></th>
+                            <th><span class="lang-en">Total</span><span class="lang-hi">कुल</span></th>
+                            <th><span class="lang-en">Actions</span><span class="lang-hi">कार्रवाई</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="detail-menu-body">
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-2 d-flex justify-between align-center" style="padding-top:12px;border-top:1px solid var(--border-light)">
+                <span class="fw-semibold">
+                    <span class="lang-en">Menu Total</span><span class="lang-hi">मेनू कुल</span>
+                </span>
+                <span class="fw-bold text-primary" style="font-size:1.1rem" id="detail-menu-total">₹0.00</span>
+            </div>
+        </div>
+
+        <!-- Section 4: Accessories -->
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Accessories</span>
+                    <span class="lang-hi">सामग्री</span>
+                </h3>
+                <button class="btn btn-primary btn-sm" onclick="PartyDetail.openAccModal()">
+                    <span class="lang-en">+ Add Accessories</span>
+                    <span class="lang-hi">+ सामग्री जोड़ें</span>
+                </button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><span class="lang-en">Accessory</span><span class="lang-hi">सामग्री</span></th>
+                            <th><span class="lang-en">Qty</span><span class="lang-hi">मात्रा</span></th>
+                            <th><span class="lang-en">Price</span><span class="lang-hi">मूल्य</span></th>
+                            <th><span class="lang-en">Total</span><span class="lang-hi">कुल</span></th>
+                            <th><span class="lang-en">Actions</span><span class="lang-hi">कार्रवाई</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="detail-acc-body">
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-2 d-flex justify-between align-center" style="padding-top:12px;border-top:1px solid var(--border-light)">
+                <span class="fw-semibold">
+                    <span class="lang-en">Accessories Total</span><span class="lang-hi">सामग्री कुल</span>
+                </span>
+                <span class="fw-bold text-primary" style="font-size:1.1rem" id="detail-acc-total">₹0.00</span>
+            </div>
+        </div>
+
+        <!-- Section 5: Custom Charges (only for custom type) -->
+        {% if booking.booking_type == 'custom' %}
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Custom Charges</span>
+                    <span class="lang-hi">कस्टम शुल्क</span>
+                </h3>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 2fr">
+                <div>
+                    <div class="fs-sm text-muted"><span class="lang-en">Amount</span><span class="lang-hi">राशि</span></div>
+                    <div class="fw-bold text-primary" style="font-size:1.1rem" id="detail-custom-amount">₹{{ booking.custom_charges|floatformat:2 }}</div>
+                </div>
+                <div>
+                    <div class="fs-sm text-muted"><span class="lang-en">Description</span><span class="lang-hi">विवरण</span></div>
+                    <div>{{ booking.custom_charges_note|default:"—" }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ====== Right Column: Bill Summary (sticky) ====== -->
+    <div class="booking-detail-sidebar">
+        <div class="card" style="position:sticky;top:24px;">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Bill Summary</span>
+                    <span class="lang-hi">बिल सारांश</span>
+                </h3>
+            </div>
+
+            <div class="bill-summary">
+                {% if booking.booking_type == 'with_hall' %}
+                <div class="line">
+                    <span><span class="lang-en">Hall Charges</span><span class="lang-hi">हॉल शुल्क</span></span>
+                    <span id="ds-hall">₹0.00</span>
+                </div>
+                {% endif %}
+                <div class="line">
+                    <span><span class="lang-en">Menu Charges</span><span class="lang-hi">मेनू शुल्क</span></span>
+                    <span id="ds-menu">₹0.00</span>
+                </div>
+                <div class="line">
+                    <span><span class="lang-en">Accessories</span><span class="lang-hi">सामग्री</span></span>
+                    <span id="ds-acc">₹0.00</span>
+                </div>
+                {% if booking.booking_type == 'custom' %}
+                <div class="line">
+                    <span><span class="lang-en">Custom Charges</span><span class="lang-hi">कस्टम शुल्क</span></span>
+                    <span id="ds-custom">₹0.00</span>
+                </div>
+                {% endif %}
+                <div class="line">
+                    <span><span class="lang-en">Subtotal</span><span class="lang-hi">उप-योग</span></span>
+                    <span class="fw-bold" id="ds-subtotal">₹0.00</span>
+                </div>
+                <div class="line" id="ds-gst-line" style="display:none">
+                    <span>
+                        <span class="lang-en">GST</span><span class="lang-hi">GST</span>
+                        (<span id="ds-gst-pct">0</span>%)
+                    </span>
+                    <span id="ds-gst-amount">₹0.00</span>
+                </div>
+                <div class="line total">
+                    <span><span class="lang-en">Grand Total</span><span class="lang-hi">कुल योग</span></span>
+                    <span id="ds-grand-total">₹0.00</span>
+                </div>
+                {% if booking.advance_paid %}
+                <div class="line">
+                    <span><span class="lang-en">Advance Paid</span><span class="lang-hi">अग्रिम भुगतान</span></span>
+                    <span id="ds-advance">₹0.00</span>
+                </div>
+                <div class="line" style="color:var(--danger);font-weight:700">
+                    <span><span class="lang-en">Balance Due</span><span class="lang-hi">शेष राशि</span></span>
+                    <span id="ds-balance">₹0.00</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border-light);margin:16px 0">
+
+            <!-- GST Rate Selector -->
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">GST Rate</span>
+                    <span class="lang-hi">GST दर</span>
+                </label>
+                <select id="detail-gst-rate" class="form-control">
+                    <option value="">{% translate "No GST" %}</option>
+                    {% for rate in gst_rates %}
+                    <option value="{{ rate.id }}" data-pct="{{ rate.percentage }}">
+                        {{ rate.name }} ({{ rate.percentage }}%)
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Language Selector -->
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Bill Language</span>
+                    <span class="lang-hi">बिल भाषा</span>
+                </label>
+                <select id="detail-bill-lang" class="form-control">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+            </div>
+
+            <!-- Generate Bill Button -->
+            {% if booking.status == 'upcoming' or booking.status == 'ongoing' or booking.status == 'completed' %}
+            <button class="btn btn-secondary btn-lg w-100 mt-2" id="btn-generate-bill"
+                    onclick="PartyDetail.generateBill()">
+                <span class="lang-en">Generate Bill</span>
+                <span class="lang-hi">बिल बनाएं</span>
+            </button>
+            {% endif %}
+
+            {% if booking.status != 'cancelled' %}
+            <button class="btn btn-danger btn-sm w-100 mt-2" onclick="PartyDetail.cancelBooking()">
+                <span class="lang-en">Cancel Booking</span>
+                <span class="lang-hi">बुकिंग रद्द करें</span>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ====== Edit Customer Modal ====== -->
+{% if is_admin %}
+<div id="modal-edit-customer" class="modal-overlay">
+    <div class="modal" style="max-width:520px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Edit Customer Information</span>
+                <span class="lang-hi">ग्राहक जानकारी संपादित करें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-edit-customer')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label><span class="lang-en">Customer Name *</span><span class="lang-hi">ग्राहक का नाम *</span></label>
+                <input type="text" id="edit-cust-name" class="form-control" value="{{ booking.customer_name }}">
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label><span class="lang-en">Phone *</span><span class="lang-hi">फ़ोन *</span></label>
+                    <input type="text" id="edit-cust-phone" class="form-control" value="{{ booking.customer_phone }}">
+                </div>
+                <div class="form-group">
+                    <label><span class="lang-en">Email</span><span class="lang-hi">ईमेल</span></label>
+                    <input type="email" id="edit-cust-email" class="form-control" value="{{ booking.customer_email|default:'' }}">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-edit-customer')">
+                <span class="lang-en">Cancel</span><span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-save-customer" onclick="PartyDetail.saveCustomer()">
+                <span class="lang-en">Save</span><span class="lang-hi">सहेजें</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ====== Add Menu Items Modal ====== -->
+<div id="modal-party-menu" class="modal-overlay">
+    <div class="modal" style="max-width:680px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Add Menu Items</span>
+                <span class="lang-hi">मेनू आइटम जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-party-menu')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="filter-bar" style="margin-bottom:12px">
+                <select id="dm-filter-category" class="form-control" style="max-width:180px">
+                    <option value="">{% translate "All Categories" %}</option>
+                </select>
+                <div class="veg-filter" id="dm-veg-filter">
+                    <button class="active" data-veg="">
+                        <span class="lang-en">All</span><span class="lang-hi">सभी</span>
+                    </button>
+                    <button data-veg="true">🟢
+                        <span class="lang-en">Veg</span><span class="lang-hi">शाकाहारी</span>
+                    </button>
+                    <button data-veg="false">🔴
+                        <span class="lang-en">Non-Veg</span><span class="lang-hi">मांसाहारी</span>
+                    </button>
+                </div>
+                <input type="text" id="dm-filter-search" class="form-control search-input"
+                       placeholder='{% translate "Search menu..." %}'>
+            </div>
+            <div id="dm-menu-grid" class="menu-grid" style="max-height:340px;overflow-y:auto">
+                <div class="empty-state" style="grid-column:1/-1"><div class="loading-spinner"></div></div>
+            </div>
+
+            <!-- Selected Item -->
+            <div id="dm-selected-item" class="mt-2" style="display:none;padding:12px;background:var(--bg);border-radius:var(--radius)">
+                <div class="d-flex align-center justify-between gap-2">
+                    <div>
+                        <div class="fw-semibold" id="dm-sel-name"></div>
+                        <div class="text-primary fw-bold" id="dm-sel-price"></div>
+                    </div>
+                    <div class="d-flex align-center gap-1">
+                        <label class="fs-sm fw-semibold" style="margin:0">
+                            <span class="lang-en">Qty:</span><span class="lang-hi">मात्रा:</span>
+                        </label>
+                        <input type="number" id="dm-sel-qty" class="form-control"
+                               style="width:70px" value="1" min="1">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-party-menu')">
+                <span class="lang-en">Cancel</span><span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-add-menu-item" onclick="PartyDetail.addMenuItem()" disabled>
+                <span class="lang-en">Add Item</span><span class="lang-hi">आइटम जोड़ें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== Add Accessories Modal ====== -->
+<div id="modal-party-acc" class="modal-overlay">
+    <div class="modal" style="max-width:500px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Add Accessories</span>
+                <span class="lang-hi">सामग्री जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-party-acc')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="dm-acc-list" class="party-accessories-grid">
+                <div class="empty-state" style="grid-column:1/-1"><div class="loading-spinner"></div></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-party-acc')">
+                <span class="lang-en">Cancel</span><span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-add-acc" onclick="PartyDetail.addAccessories()">
+                <span class="lang-en">Add Selected</span><span class="lang-hi">चुने हुए जोड़ें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endif %} {# end non-billed #}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var BOOKING_ID = {{ booking.id }};
+    var BOOKING_TYPE = '{{ booking.booking_type }}';
+    var BOOKING_STATUS = '{{ booking.status }}';
+
+    // ---- Data from Django context ----
+    var menuItemsList = [
+        {% for mi in menu_items %}
+        {
+            id: {{ mi.id }},
+            name_en: '{{ mi.item_name_en|escapejs }}',
+            name_hi: '{{ mi.item_name_hi|escapejs }}',
+            quantity: {{ mi.quantity }},
+            price: {{ mi.price }},
+            total: {{ mi.total }}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    var accList = [
+        {% for ac in booked_accessories %}
+        {
+            id: {{ ac.id }},
+            name_en: '{{ ac.accessory_name_en|escapejs }}',
+            name_hi: '{{ ac.accessory_name_hi|escapejs }}',
+            quantity: {{ ac.quantity }},
+            price: {{ ac.price }},
+            total: {{ ac.total }}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    var hallPrice = {{ booking.hall_price|default:"0" }};
+    var customAmount = {{ booking.custom_charges|default:"0" }};
+    var advancePaid = {{ booking.advance_paid|default:"0" }};
+
+    // ---- Menu/Acc data for modals ----
+    var allMenuItems = [];
+    var allMenuCategories = [];
+    var allAccessories = [];
+    var selectedMenuItem = null;
+
+    // ---- Render Menu Items Table ----
+    function renderMenuItems() {
+        var tbody = document.getElementById('detail-menu-body');
+        if (!tbody) return;
+        if (menuItemsList.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="5" class="text-center text-muted" style="padding:24px">' +
+                '<span class="lang-en">No menu items</span>' +
+                '<span class="lang-hi">कोई मेनू आइटम नहीं</span></td></tr>';
+            document.getElementById('detail-menu-total').textContent = H.formatCurrency(0);
+            return;
+        }
+        var html = '';
+        var total = 0;
+        menuItemsList.forEach(function (mi) {
+            total += mi.total;
+            html +=
+                '<tr>' +
+                '<td><span class="lang-en">' + H.escapeHtml(mi.name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(mi.name_hi || mi.name_en) + '</span></td>' +
+                '<td>' + mi.quantity + '</td>' +
+                '<td>' + H.formatCurrency(mi.price) + '</td>' +
+                '<td class="fw-bold">' + H.formatCurrency(mi.total) + '</td>' +
+                '<td><button class="btn btn-danger btn-sm" onclick="PartyDetail.deleteMenuItem(' + mi.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>" + "</button>" + "</td>") +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+        document.getElementById('detail-menu-total').textContent = H.formatCurrency(total);
+    }
+
+    // ---- Render Accessories Table ----
+    function renderAccItems() {
+        var tbody = document.getElementById('detail-acc-body');
+        if (!tbody) return;
+        if (accList.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="5" class="text-center text-muted" style="padding:24px">' +
+                ("<span class=\"lang-en\">" + gettext("No accessories") + "</span>") +
+                '<span class="lang-hi">कोई सामग्री नहीं</span></td></tr>';
+            document.getElementById('detail-acc-total').textContent = H.formatCurrency(0);
+            return;
+        }
+        var html = '';
+        var total = 0;
+        accList.forEach(function (ac) {
+            total += ac.total;
+            html +=
+                '<tr>' +
+                '<td><span class="lang-en">' + H.escapeHtml(ac.name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(ac.name_hi || ac.name_en) + '</span></td>' +
+                '<td>' + ac.quantity + '</td>' +
+                '<td>' + H.formatCurrency(ac.price) + '</td>' +
+                '<td class="fw-bold">' + H.formatCurrency(ac.total) + '</td>' +
+                '<td><button class="btn btn-danger btn-sm" onclick="PartyDetail.deleteAcc(' + ac.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>" + "</button>" + "</td>") +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+        document.getElementById('detail-acc-total').textContent = H.formatCurrency(total);
+    }
+
+    // ---- Bill Summary ----
+    function calcSummary() {
+        var menuTotal = 0;
+        menuItemsList.forEach(function (mi) { menuTotal += mi.total; });
+        var accTotal = 0;
+        accList.forEach(function (ac) { accTotal += ac.total; });
+
+        var subtotal = hallPrice + menuTotal + accTotal + customAmount;
+
+        var gstSelect = document.getElementById('detail-gst-rate');
+        var gstPct = 0;
+        var gstAmt = 0;
+        if (gstSelect) {
+            var opt = gstSelect.selectedOptions[0];
+            if (opt && opt.value) {
+                gstPct = parseFloat(opt.getAttribute('data-pct')) || 0;
+            }
+            gstAmt = subtotal * gstPct / 100;
+        }
+        var grandTotal = subtotal + gstAmt;
+        var balance = grandTotal - advancePaid;
+
+        var el = function (id) { return document.getElementById(id); };
+        if (el('ds-hall')) el('ds-hall').textContent = H.formatCurrency(hallPrice);
+        if (el('ds-menu')) el('ds-menu').textContent = H.formatCurrency(menuTotal);
+        if (el('ds-acc')) el('ds-acc').textContent = H.formatCurrency(accTotal);
+        if (el('ds-custom')) el('ds-custom').textContent = H.formatCurrency(customAmount);
+        if (el('ds-subtotal')) el('ds-subtotal').textContent = H.formatCurrency(subtotal);
+        if (el('ds-gst-line')) el('ds-gst-line').style.display = gstPct > 0 ? '' : 'none';
+        if (el('ds-gst-pct')) el('ds-gst-pct').textContent = gstPct;
+        if (el('ds-gst-amount')) el('ds-gst-amount').textContent = H.formatCurrency(gstAmt);
+        if (el('ds-grand-total')) el('ds-grand-total').textContent = H.formatCurrency(grandTotal);
+        if (el('ds-advance')) el('ds-advance').textContent = H.formatCurrency(advancePaid);
+        if (el('ds-balance')) el('ds-balance').textContent = H.formatCurrency(balance);
+    }
+
+    // ---- Edit Customer ----
+    function openEditCustomerModal() { H.openModal('modal-edit-customer'); }
+
+    function saveCustomer() {
+        var nameEl = document.getElementById('edit-cust-name');
+        var phoneEl = document.getElementById('edit-cust-phone');
+        var valid = true;
+        if (!H.validateRequired(nameEl)) valid = false;
+        if (!H.validateRequired(phoneEl)) valid = false;
+        if (!valid) return;
+
+        var btn = document.getElementById('btn-save-customer');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/party/' + BOOKING_ID + '/update/', 'POST', {
+            customer_name: nameEl.value.trim(),
+            customer_phone: phoneEl.value.trim(),
+            customer_email: document.getElementById('edit-cust-email').value.trim()
+        })
+        .then(function (resp) {
+            if (resp.success) {
+                H.showToast(gettext('Customer info updated'), 'success');
+                H.closeModal('modal-edit-customer');
+                document.getElementById('detail-name').textContent = nameEl.value.trim();
+                document.getElementById('detail-phone').textContent = phoneEl.value.trim();
+                document.getElementById('detail-email').textContent = document.getElementById('edit-cust-email').value.trim() || '—';
+            } else {
+                H.showToast(resp.error || gettext('Failed to update'), 'error');
+            }
+        })
+        .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+        .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Save") + "</span>" + "<span class=\"lang-hi\">" + "सहेजें" + "</span>");
+        });
+    }
+
+    // ---- Menu Modal ----
+    function openMenuModal() {
+        selectedMenuItem = null;
+        document.getElementById('dm-selected-item').style.display = 'none';
+        document.getElementById('btn-add-menu-item').disabled = true;
+        if (allMenuItems.length === 0) { loadMenuData(); } else { renderModalMenu(); }
+        H.openModal('modal-party-menu');
+    }
+
+    function loadMenuData() {
+        H.apiCall('/api/menu/').then(function (data) {
+            allMenuItems = data.items || [];
+            allMenuCategories = data.categories || [];
+            var sel = document.getElementById('dm-filter-category');
+            sel.innerHTML = ("<option value=\"\">" + gettext("All Categories") + "</option>");
+            allMenuCategories.forEach(function (c) {
+                if (!c.is_active) return;
+                sel.innerHTML += '<option value="' + c.id + '">' + H.escapeHtml(H.getLocalizedName(c)) + '</option>';
+            });
+            renderModalMenu();
+        }).catch(function () { H.showToast(gettext('Failed to load menu'), 'error'); });
+    }
+
+    function renderModalMenu() {
+        var catId = document.getElementById('dm-filter-category').value;
+        var search = document.getElementById('dm-filter-search').value.toLowerCase().trim();
+        var vegBtn = document.querySelector('#dm-veg-filter button.active');
+        var vegVal = vegBtn ? vegBtn.getAttribute('data-veg') : '';
+
+        var filtered = allMenuItems.filter(function (item) {
+            if (!item.is_orderable) return false;
+            if (catId && String(item.category_id) !== catId) return false;
+            if (vegVal === 'true' && !item.is_veg) return false;
+            if (vegVal === 'false' && item.is_veg) return false;
+            if (search) {
+                var hay = (item.name_en + ' ' + item.name_hi + ' ' + (item.description_en || '')).toLowerCase();
+                if (hay.indexOf(search) === -1) return false;
+            }
+            return true;
+        });
+
+        var grid = document.getElementById('dm-menu-grid');
+        if (filtered.length === 0) {
+            grid.innerHTML = ("<div class=\"empty-state\" style=\"grid-column:1/-1;padding:24px\">" + "<div class=\"icon\">" + "🍽️" + "</div>" + "<p>" + "<span class=\"lang-en\">" + gettext("No items found") + "</span>" + "<span class=\"lang-hi\">" + "कोई आइटम नहीं मिला" + "</span>" + "</p>" + "</div>");
+            return;
+        }
+        var html = '';
+        filtered.forEach(function (item) {
+            var vegClass = item.is_veg ? '' : ' non-veg';
+            html += '<div class="menu-card clickable" onclick="PartyDetail.selectMenuItem(' + item.id + ')">' +
+                '<div class="menu-card-top"><div class="item-name">' +
+                '<span class="lang-en">' + H.escapeHtml(item.name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(item.name_hi || item.name_en) + '</span></div>' +
+                '<span class="veg-badge' + vegClass + '"></span></div>' +
+                '<div class="item-price">' + H.formatCurrency(item.price) + '</div></div>';
+        });
+        grid.innerHTML = html;
+    }
+
+    function selectMenuItem(itemId) {
+        selectedMenuItem = allMenuItems.find(function (m) { return m.id === itemId; });
+        if (!selectedMenuItem) return;
+        document.getElementById('dm-sel-name').innerHTML =
+            '<span class="lang-en">' + H.escapeHtml(selectedMenuItem.name_en) + '</span>' +
+            '<span class="lang-hi">' + H.escapeHtml(selectedMenuItem.name_hi || selectedMenuItem.name_en) + '</span>';
+        document.getElementById('dm-sel-price').textContent = H.formatCurrency(selectedMenuItem.price);
+        document.getElementById('dm-sel-qty').value = 1;
+        document.getElementById('dm-selected-item').style.display = '';
+        document.getElementById('btn-add-menu-item').disabled = false;
+    }
+
+    function addMenuItem() {
+        if (!selectedMenuItem) return;
+        var qty = parseInt(document.getElementById('dm-sel-qty').value) || 1;
+        var btn = document.getElementById('btn-add-menu-item');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/party/' + BOOKING_ID + '/menu-items/', 'POST', {
+            items: [{menu_item_id: selectedMenuItem.id, quantity: qty}]
+        })
+        .then(function (resp) {
+            if (resp.success) {
+                H.showToast(gettext('Menu item added!'), 'success');
+                menuItemsList.push({
+                    id: resp.added[0],
+                    name_en: selectedMenuItem.name_en,
+                    name_hi: selectedMenuItem.name_hi || selectedMenuItem.name_en,
+                    quantity: qty,
+                    price: selectedMenuItem.price,
+                    total: selectedMenuItem.price * qty
+                });
+                renderMenuItems();
+                calcSummary();
+                H.closeModal('modal-party-menu');
+            } else {
+                H.showToast(resp.error || gettext('Failed to add'), 'error');
+            }
+        })
+        .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+        .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Add Item") + "</span>" + "<span class=\"lang-hi\">" + "आइटम जोड़ें" + "</span>");
+        });
+    }
+
+    function deleteMenuItem(itemId) {
+        H.confirmAction(gettext('Delete this menu item?'), function () {
+            H.apiCall('/api/party/' + BOOKING_ID + '/menu-items/' + itemId + '/delete/', 'POST')
+                .then(function (resp) {
+                    if (resp.success) {
+                        H.showToast(gettext('Menu item deleted'), 'success');
+                        menuItemsList = menuItemsList.filter(function (mi) { return mi.id !== itemId; });
+                        renderMenuItems();
+                        calcSummary();
+                    } else { H.showToast(resp.error || gettext('Failed'), 'error'); }
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    }
+
+    // ---- Accessories Modal ----
+    function openAccModal() {
+        if (allAccessories.length === 0) {
+            H.apiCall('/api/accessories/').then(function (data) {
+                allAccessories = (data.accessories || []).filter(function (a) { return a.is_active; });
+                renderModalAcc();
+            }).catch(function () { H.showToast(gettext('Failed to load accessories'), 'error'); });
+        } else {
+            renderModalAcc();
+        }
+        H.openModal('modal-party-acc');
+    }
+
+    function renderModalAcc() {
+        var container = document.getElementById('dm-acc-list');
+        if (allAccessories.length === 0) {
+            container.innerHTML = ("<div class=\"empty-state\" style=\"grid-column:1/-1;padding:24px\">" + "<div class=\"icon\">" + "🔧" + "</div>" + "<p>" + "<span class=\"lang-en\">" + gettext("No accessories") + "</span>" + "<span class=\"lang-hi\">" + "कोई सामग्री नहीं" + "</span>" + "</p>" + "</div>");
+            return;
+        }
+        var html = '';
+        allAccessories.forEach(function (a) {
+            html += '<div class="party-acc-item">' +
+                '<div class="form-check">' +
+                '<input type="checkbox" id="dm-acc-check-' + a.id + '">' +
+                '<label for="dm-acc-check-' + a.id + '" style="margin:0;font-weight:600;font-size:0.88rem">' +
+                '<span class="lang-en">' + H.escapeHtml(a.name_en) + '</span>' +
+                '<span class="lang-hi">' + H.escapeHtml(a.name_hi || a.name_en) + '</span></label></div>' +
+                '<div class="d-flex align-center gap-1">' +
+                '<span class="fw-bold text-primary">' + H.formatCurrency(a.price) + '</span>' +
+                ("<label class=\"fs-sm\" style=\"margin:0\">" + "<span class=\"lang-en\">" + gettext("Qty:") + "</span>" + "<span class=\"lang-hi\">" + "मात्रा:" + "</span>" + "</label>") +
+                '<input type="number" id="dm-acc-qty-' + a.id + '" class="form-control" style="width:60px;padding:4px 8px" value="1" min="1">' +
+                '</div></div>';
+        });
+        container.innerHTML = html;
+    }
+
+    function addAccessories() {
+        var toAdd = [];
+        allAccessories.forEach(function (a) {
+            var checkbox = document.getElementById('dm-acc-check-' + a.id);
+            if (checkbox && checkbox.checked) {
+                var qty = parseInt(document.getElementById('dm-acc-qty-' + a.id).value) || 1;
+                toAdd.push({ accessory_id: a.id, quantity: qty, price: a.price, name_en: a.name_en, name_hi: a.name_hi });
+            }
+        });
+        if (toAdd.length === 0) {
+            H.showToast(gettext('Please select at least one accessory'), 'warning');
+            return;
+        }
+        var btn = document.getElementById('btn-add-acc');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/party/' + BOOKING_ID + '/accessories/', 'POST', { accessories: toAdd })
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Accessories added!'), 'success');
+                    toAdd.forEach(function (item) {
+                        accList.push({
+                            id: resp.added.shift(),
+                            name_en: item.name_en,
+                            name_hi: item.name_hi || item.name_en,
+                            quantity: item.quantity,
+                            price: item.price,
+                            total: item.price * item.quantity
+                        });
+                    });
+                    renderAccItems();
+                    calcSummary();
+                    H.closeModal('modal-party-acc');
+                } else { H.showToast(resp.error || gettext('Failed'), 'error'); }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Add Selected") + "</span>" + "<span class=\"lang-hi\">" + "चुने हुए जोड़ें" + "</span>");
+            });
+    }
+
+    function deleteAcc(accId) {
+        H.confirmAction(gettext('Delete this accessory?'), function () {
+            H.apiCall('/api/party/' + BOOKING_ID + '/accessories/' + accId + '/delete/', 'POST')
+                .then(function (resp) {
+                    if (resp.success) {
+                        H.showToast(gettext('Accessory deleted'), 'success');
+                        accList = accList.filter(function (ac) { return ac.id !== accId; });
+                        renderAccItems();
+                        calcSummary();
+                    } else { H.showToast(resp.error || gettext('Failed'), 'error'); }
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    }
+
+    // ---- Generate Bill ----
+    function generateBill() {
+        H.confirmAction(gettext('Generate bill for this party booking?'), function () {
+            var btn = document.getElementById('btn-generate-bill');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span>';
+
+            var gstSelect = document.getElementById('detail-gst-rate');
+            var gstRateId = gstSelect.value ? parseInt(gstSelect.value) : null;
+
+            H.apiCall('/api/party/' + BOOKING_ID + '/generate-bill/', 'POST', {
+                gst_rate_id: gstRateId,
+                language: document.getElementById('detail-bill-lang').value
+            })
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Bill generated!'), 'success');
+                    if (resp.bill_id) {
+                        H.printReceipt(resp.bill_id);
+                    }
+                    setTimeout(function () { window.location.reload(); }, 1500);
+                } else {
+                    H.showToast(resp.error || gettext('Failed to generate bill'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Generate Bill") + "</span>" + "<span class=\"lang-hi\">" + "बिल बनाएं" + "</span>");
+            });
+        });
+    }
+
+    // ---- Cancel Booking ----
+    function cancelBooking() {
+        H.confirmAction(gettext('Are you sure you want to cancel this party booking?'), function () {
+            H.apiCall('/api/party/' + BOOKING_ID + '/update/', 'POST', { status: 'cancelled' })
+                .then(function (resp) {
+                    if (resp.success) {
+                        H.showToast(gettext('Booking cancelled'), 'success');
+                        setTimeout(function () { window.location.href = '/party/'; }, 1000);
+                    } else { H.showToast(resp.error || gettext('Failed to cancel'), 'error'); }
+                })
+                .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); });
+        });
+    }
+
+    // ---- Modal Filter Bindings ----
+    var dmCatFilter = document.getElementById('dm-filter-category');
+    var dmSearch = document.getElementById('dm-filter-search');
+    if (dmCatFilter) dmCatFilter.addEventListener('change', renderModalMenu);
+    if (dmSearch) dmSearch.addEventListener('input', H.debounce(renderModalMenu, 250));
+
+    document.querySelectorAll('#dm-veg-filter button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('#dm-veg-filter button').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            renderModalMenu();
+        });
+    });
+
+    // GST change
+    var gstRateSelect = document.getElementById('detail-gst-rate');
+    if (gstRateSelect) gstRateSelect.addEventListener('change', calcSummary);
+
+    // ---- Init ----
+    if (BOOKING_STATUS !== 'billed') {
+        renderMenuItems();
+        renderAccItems();
+        calcSummary();
+    }
+
+    // Public API
+    window.PartyDetail = {
+        openEditCustomerModal: openEditCustomerModal,
+        saveCustomer: saveCustomer,
+        openMenuModal: openMenuModal,
+        selectMenuItem: selectMenuItem,
+        addMenuItem: addMenuItem,
+        deleteMenuItem: deleteMenuItem,
+        openAccModal: openAccModal,
+        addAccessories: addAccessories,
+        deleteAcc: deleteAcc,
+        generateBill: generateBill,
+        cancelBooking: cancelBooking
+    };
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Settings — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Hotel Settings</span>
+        <span class="lang-hi">होटल सेटिंग्स</span>
+    </h1>
+    <p>
+        <span class="lang-en">Configure your hotel information and preferences</span>
+        <span class="lang-hi">अपने होटल की जानकारी और प्राथमिकताएँ कॉन्फ़िगर करें</span>
+    </p>
+</div>
+
+<div class="card" style="max-width:700px">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Hotel Information</span>
+            <span class="lang-hi">होटल की जानकारी</span>
+        </h3>
+    </div>
+
+    <form id="settings-form">
+        <div class="form-row" style="grid-template-columns:1fr 1fr">
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Hotel Name (English)</span>
+                    <span class="lang-hi">होटल का नाम (अंग्रेज़ी)</span>
+                </label>
+                <input type="text" id="set-hotel-name-en" class="form-control"
+                       placeholder='{% translate "e.g. Grand Palace Hotel" %}'>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Hotel Name (Hindi)</span>
+                    <span class="lang-hi">होटल का नाम (हिन्दी)</span>
+                </label>
+                <input type="text" id="set-hotel-name-hi" class="form-control"
+                       placeholder="e.g. ग्रैंड पैलेस होटल">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <span class="lang-en">Address</span>
+                <span class="lang-hi">पता</span>
+            </label>
+            <textarea id="set-address" class="form-control" rows="2"
+                      placeholder='{% translate "Hotel address for receipts…" %}'></textarea>
+        </div>
+
+        <div class="form-row" style="grid-template-columns:1fr 1fr">
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Phone Number</span>
+                    <span class="lang-hi">फ़ोन नंबर</span>
+                </label>
+                <input type="text" id="set-phone" class="form-control"
+                       placeholder="e.g. +91 98765 43210">
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">GSTIN</span>
+                    <span class="lang-hi">GSTIN</span>
+                </label>
+                <input type="text" id="set-gstin" class="form-control"
+                       placeholder='{% translate "e.g. 22AAAAA0000A1Z5" %}'>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <span class="lang-en">Default Language</span>
+                <span class="lang-hi">डिफ़ॉल्ट भाषा</span>
+            </label>
+            <select id="set-default-lang" class="form-control" style="max-width:200px">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border-light);margin:20px 0">
+
+        <button type="submit" class="btn btn-primary btn-lg" id="btn-save-settings">
+            <span class="lang-en">💾 Save Settings</span>
+            <span class="lang-hi">💾 सेटिंग्स सहेजें</span>
+        </button>
+    </form>
+</div>
+
+<!-- PIN Management Section -->
+<div class="card" style="max-width:700px; margin-top:24px">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">🔐 PIN Management</span>
+            <span class="lang-hi">🔐 पिन प्रबंधन</span>
+        </h3>
+    </div>
+
+    <div class="form-row" style="grid-template-columns:1fr 1fr; gap:24px">
+        <!-- Admin PIN -->
+        <div class="form-group">
+            <label>
+                <span class="lang-en">Change Admin PIN</span>
+                <span class="lang-hi">एडमिन पिन बदलें</span>
+            </label>
+            <div style="display:flex; gap:8px; align-items:center">
+                <input type="password" id="new-admin-pin" class="form-control"
+                       placeholder='{% translate "4 digits" %}' maxlength="4" pattern="\d{4}"
+                       style="max-width:120px; text-align:center; letter-spacing:8px; font-size:18px">
+                <button class="btn btn-primary" onclick="changePin('admin')">
+                    <span class="lang-en">Update</span>
+                    <span class="lang-hi">बदलें</span>
+                </button>
+            </div>
+            <small style="color:var(--text-muted)">
+                <span class="lang-en">Default: 1234</span>
+                <span class="lang-hi">डिफ़ॉल्ट: 1234</span>
+            </small>
+        </div>
+
+        <!-- Staff PIN -->
+        <div class="form-group">
+            <label>
+                <span class="lang-en">Change Staff PIN</span>
+                <span class="lang-hi">स्टाफ पिन बदलें</span>
+            </label>
+            <div style="display:flex; gap:8px; align-items:center">
+                <input type="password" id="new-staff-pin" class="form-control"
+                       placeholder='{% translate "4 digits" %}' maxlength="4" pattern="\d{4}"
+                       style="max-width:120px; text-align:center; letter-spacing:8px; font-size:18px">
+                <button class="btn btn-primary" onclick="changePin('staff')">
+                    <span class="lang-en">Update</span>
+                    <span class="lang-hi">बदलें</span>
+                </button>
+            </div>
+            <small style="color:var(--text-muted)">
+                <span class="lang-en">Default: 0000</span>
+                <span class="lang-hi">डिफ़ॉल्ट: 0000</span>
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+
+    // PIN change function
+    window.changePin = function(pinType) {
+        var inputId = pinType === 'admin' ? 'new-admin-pin' : 'new-staff-pin';
+        var newPin = document.getElementById(inputId).value.trim();
+        
+        if (!/^\d{4}$/.test(newPin)) {
+            H.showToast(gettext('PIN must be exactly 4 digits'), 'error');
+            return;
+        }
+        
+        H.apiCall('/auth/change-pin/', 'POST', {
+            pin_type: pinType,
+            new_pin: newPin
+        }).then(function(resp) {
+            if (resp.success) {
+                H.showToast(resp.message, 'success');
+                document.getElementById(inputId).value = '';
+            } else {
+                H.showToast(resp.error || gettext('Failed'), 'error');
+            }
+        }).catch(function(err) {
+            H.showToast(gettext('Error: ') + err.message, 'error');
+        });
+    };
+
+    var SETTING_KEYS = [
+        { key: 'hotel_name', el: 'set-hotel-name-en' },
+        { key: 'hotel_name_hi', el: 'set-hotel-name-hi' },
+        { key: 'hotel_address', el: 'set-address' },
+        { key: 'hotel_phone', el: 'set-phone' },
+        { key: 'hotel_gstin', el: 'set-gstin' },
+        { key: 'default_language', el: 'set-default-lang' }
+    ];
+
+    // Load existing settings
+    function loadSettings() {
+        H.apiCall('/api/settings/')
+            .then(function (data) {
+                var settings = data.settings || data || {};
+                SETTING_KEYS.forEach(function (sk) {
+                    var el = document.getElementById(sk.el);
+                    if (el && settings[sk.key] !== undefined && settings[sk.key] !== null) {
+                        el.value = settings[sk.key];
+                    }
+                });
+            })
+            .catch(function (err) { H.showToast(gettext('Failed to load settings: ') + err.message, 'error'); });
+    }
+
+    // Save settings
+    function saveSettings(e) {
+        e.preventDefault();
+        var btn = document.getElementById('btn-save-settings');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner" style="width:18px;height:18px;border-width:2px"></span> ' +
+            ("<span class=\"lang-en\">" + gettext("Saving…") + "</span>" + "<span class=\"lang-hi\">" + "सहेज रहे हैं…" + "</span>");
+
+        var payload = {};
+        SETTING_KEYS.forEach(function (sk) {
+            var el = document.getElementById(sk.el);
+            if (el) payload[sk.key] = el.value.trim();
+        });
+
+        H.apiCall('/api/settings/update/', 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Settings saved successfully!'), 'success');
+                    // Apply default language if changed
+                    if (payload.default_language) {
+                        H.switchLanguage(payload.default_language);
+                    }
+                } else {
+                    H.showToast(resp.error || gettext('Save failed'), 'error');
+                }
+            })
+            .catch(function (err) {
+                H.showToast(gettext('Error: ') + err.message, 'error');
+            })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("💾 Save Settings") + "</span>") +
+                    '<span class="lang-hi">💾 सेटिंग्स सहेजें</span>';
+            });
+    }
+
+    document.getElementById('settings-form').addEventListener('submit', saveSettings);
+
+    loadSettings();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}
+{% translate "Dashboard" %} — {% translate "Hotel Manager" %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Dashboard</span>
+        <span class="lang-hi">डैशबोर्ड</span>
+    </h1>
+    <p>
+        <span class="lang-en">Today's overview and quick actions</span>
+        <span class="lang-hi">आज का अवलोकन और त्वरित कार्रवाइयाँ</span>
+    </p>
+</div>
+
+<!-- Summary Cards -->
+<div class="summary-cards" id="summary-cards">
+    <div class="summary-card">
+        <div class="icon-box primary">🧾</div>
+        <div class="info">
+            <h3 id="stat-bills">0</h3>
+            <p>
+                <span class="lang-en">Total Bills</span>
+                <span class="lang-hi">कुल बिल</span>
+            </p>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="icon-box success">💰</div>
+        <div class="info">
+            <h3 id="stat-revenue">₹0.00</h3>
+            <p>
+                <span class="lang-en">Total Revenue</span>
+                <span class="lang-hi">कुल राजस्व</span>
+            </p>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="icon-box secondary">⏳</div>
+        <div class="info">
+            <h3 id="stat-pending">0</h3>
+            <p>
+                <span class="lang-en">Pending Orders</span>
+                <span class="lang-hi">लंबित ऑर्डर</span>
+            </p>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="icon-box info">🔥</div>
+        <div class="info">
+            <h3 id="stat-active">0</h3>
+            <p>
+                <span class="lang-en">Active Orders</span>
+                <span class="lang-hi">सक्रिय ऑर्डर</span>
+            </p>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="icon-box primary">🏨</div>
+        <div class="info">
+            <h3 id="stat-total-rooms">0</h3>
+            <p>
+                <span class="lang-en">Total Rooms</span>
+                <span class="lang-hi">कुल कमरे</span>
+            </p>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="icon-box success">🛏️</div>
+        <div class="info">
+            <h3 id="stat-rooms-available">0</h3>
+            <p>
+                <span class="lang-en">Rooms Available</span>
+                <span class="lang-hi">कमरे उपलब्ध</span>
+            </p>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="icon-box danger">🔑</div>
+        <div class="info">
+            <h3 id="stat-rooms-booked">0</h3>
+            <p>
+                <span class="lang-en">Rooms Booked</span>
+                <span class="lang-hi">कमरे बुक</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Quick Actions</span>
+            <span class="lang-hi">त्वरित कार्रवाइयाँ</span>
+        </h3>
+    </div>
+    <div class="quick-actions">
+        <a href="/billing/manual/" class="quick-action-btn">
+            <div class="qa-icon icon-box primary">🧾</div>
+            <span>
+                <span class="lang-en">New Manual Bill</span>
+                <span class="lang-hi">नया मैनुअल बिल</span>
+            </span>
+        </a>
+        <a href="/kitchen/display/" class="quick-action-btn">
+            <div class="qa-icon icon-box secondary">🖥️</div>
+            <span>
+                <span class="lang-en">Open Kitchen Display</span>
+                <span class="lang-hi">रसोई डिस्प्ले खोलें</span>
+            </span>
+        </a>
+        <a href="/kitchen/order/" class="quick-action-btn">
+            <div class="qa-icon icon-box success">📱</div>
+            <span>
+                <span class="lang-en">Take Order</span>
+                <span class="lang-hi">ऑर्डर लें</span>
+            </span>
+        </a>
+        <a href="/rooms/" class="quick-action-btn">
+            <div class="qa-icon icon-box primary">🏠</div>
+            <span>
+                <span class="lang-en">Room Dashboard</span>
+                <span class="lang-hi">कमरा डैशबोर्ड</span>
+            </span>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Bills -->
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Recent Bills</span>
+            <span class="lang-hi">हाल के बिल</span>
+        </h3>
+        <a href="/billing/history/" class="btn btn-sm btn-outline">
+            <span class="lang-en">View All</span>
+            <span class="lang-hi">सभी देखें</span>
+        </a>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <span class="lang-en">Bill #</span>
+                        <span class="lang-hi">बिल #</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Date/Time</span>
+                        <span class="lang-hi">दिनांक/समय</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Customer</span>
+                        <span class="lang-hi">ग्राहक</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Items</span>
+                        <span class="lang-hi">आइटम</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Total</span>
+                        <span class="lang-hi">कुल</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Type</span>
+                        <span class="lang-hi">प्रकार</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="recent-bills-body">
+                <tr>
+                    <td colspan="6" class="text-center text-muted" style="padding:32px">
+                        <div class="loading-spinner"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Upcoming Bookings -->
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Upcoming Bookings</span>
+            <span class="lang-hi">आगामी बुकिंग</span>
+        </h3>
+        <a href="/rooms/upcoming/" class="btn btn-sm btn-outline">
+            <span class="lang-en">View All</span>
+            <span class="lang-hi">सभी देखें</span>
+        </a>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <span class="lang-en">Guest Name</span>
+                        <span class="lang-hi">अतिथि नाम</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Phone</span>
+                        <span class="lang-hi">फ़ोन</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Room / Type</span>
+                        <span class="lang-hi">कमरा / प्रकार</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Check-in</span>
+                        <span class="lang-hi">चेक-इन</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Advance</span>
+                        <span class="lang-hi">अग्रिम</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Status</span>
+                        <span class="lang-hi">स्थिति</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="upcoming-bookings-dash">
+                <tr>
+                    <td colspan="6" class="text-center text-muted" style="padding:32px">
+                        <div class="loading-spinner"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Upcoming Parties -->
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Upcoming Parties</span>
+            <span class="lang-hi">आगामी पार्टियाँ</span>
+        </h3>
+        <a href="/party/" class="btn btn-sm btn-outline">
+            <span class="lang-en">View All</span>
+            <span class="lang-hi">सभी देखें</span>
+        </a>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <span class="lang-en">Customer</span>
+                        <span class="lang-hi">ग्राहक</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Type</span>
+                        <span class="lang-hi">प्रकार</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Date</span>
+                        <span class="lang-hi">तिथि</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Members</span>
+                        <span class="lang-hi">सदस्य</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Hall</span>
+                        <span class="lang-hi">हॉल</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Total</span>
+                        <span class="lang-hi">कुल</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Status</span>
+                        <span class="lang-hi">स्थिति</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="upcoming-parties-dash">
+                {% for p in upcoming_parties %}
+                <tr class="clickable" onclick="window.location.href='/party/{{ p.id }}/'">
+                    <td class="fw-semibold">{{ p.customer_name }}</td>
+                    <td>
+                        {% if p.booking_type == 'without_hall' %}
+                        <span class="badge party-type-badge type-without-hall"><span class="lang-en">Without Hall</span><span class="lang-hi">हॉल के बिना</span></span>
+                        {% elif p.booking_type == 'with_hall' %}
+                        <span class="badge party-type-badge type-with-hall"><span class="lang-en">With Hall</span><span class="lang-hi">हॉल के साथ</span></span>
+                        {% else %}
+                        <span class="badge party-type-badge type-custom"><span class="lang-en">Customised</span><span class="lang-hi">कस्टमाइज़्ड</span></span>
+                        {% endif %}
+                    </td>
+                    <td>{{ p.party_date|date:"d M Y" }}</td>
+                    <td>{{ p.members }}</td>
+                    <td>{% if p.hall and current_language == 'hi' %}{{ p.hall.name_hi|default:p.hall.name_en }}{% else %}{{ p.hall.name_en|default:"—" }}{% endif %}</td>
+                    <td class="fw-bold">₹{{ p.total|floatformat:2 }}</td>
+                    <td>
+                        <span class="badge party-status-badge status-{{ p.status }}">
+                            {{ p.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted" style="padding:32px">
+                        <div class="empty-state">
+                            <div class="icon">🎉</div>
+                            <p>
+                                <span class="lang-en">No upcoming parties</span>
+                                <span class="lang-hi">कोई आगामी पार्टी नहीं</span>
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+
+    // Load dashboard stats
+    function loadStats() {
+        H.apiCall('/api/dashboard/stats/')
+            .then(function (data) {
+                document.getElementById('stat-bills').textContent = H.formatNumber(data.total_bills || 0);
+                document.getElementById('stat-revenue').textContent = H.formatCurrency(data.total_revenue || 0);
+                document.getElementById('stat-pending').textContent = H.formatNumber(data.pending_orders || 0);
+                document.getElementById('stat-active').textContent = H.formatNumber(data.active_orders || 0);
+
+                // Room stats
+                if (data.room_stats) {
+                    document.getElementById('stat-total-rooms').textContent = H.formatNumber(data.room_stats.total || 0);
+                    document.getElementById('stat-rooms-available').textContent = H.formatNumber(data.room_stats.available || 0);
+                    document.getElementById('stat-rooms-booked').textContent = H.formatNumber(data.room_stats.booked || 0);
+                }
+            })
+            .catch(function () {
+                // Graceful: leave zeros
+            });
+    }
+
+    // Load recent bills
+    function loadRecentBills() {
+        H.apiCall('/api/bills/', 'GET', { limit: 10 })
+            .then(function (data) {
+                var bills = data.bills || [];
+                var tbody = document.getElementById('recent-bills-body');
+                if (bills.length === 0) {
+                    tbody.innerHTML =
+                        '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">' +
+                        '<div class="empty-state"><div class="icon">🧾</div>' +
+                        '<p><span class="lang-en">No bills yet today</span>' +
+                        '<span class="lang-hi">आज अभी तक कोई बिल नहीं</span></p></div>' +
+                        '</td></tr>';
+                    return;
+                }
+                var html = '';
+                bills.forEach(function (b) {
+                    var lang = H.getCurrentLang();
+                    var typeBadge = '<span class="badge badge-info">' + H.escapeHtml(gettext(b.bill_type)) + '</span>';
+                    html +=
+                        '<tr class="clickable" onclick="window.location.href=\'/billing/detail/' + b.id + '/\'">' +
+                        '<td><strong>' + H.escapeHtml(b.bill_number) + '</strong></td>' +
+                        '<td>' + H.formatDateTime(b.created_at) + '</td>' +
+                        '<td>' + H.escapeHtml(b.customer_name || '—') + '</td>' +
+                        '<td>' + (b.items_count || 0) + '</td>' +
+                        '<td class="fw-bold">' + H.formatCurrency(b.total) + '</td>' +
+                        '<td>' + typeBadge + '</td>' +
+                        '</tr>';
+                });
+                tbody.innerHTML = html;
+            })
+            .catch(function () {
+                document.getElementById('recent-bills-body').innerHTML =
+                    '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">' +
+                    '<span class="lang-en">Could not load bills</span>' +
+                    '<span class="lang-hi">बिल लोड नहीं हो सके</span></td></tr>';
+            });
+    }
+
+    // Load upcoming bookings
+    function loadUpcomingBookings() {
+        H.apiCall('/api/upcoming-bookings/', 'GET', { limit: 5 })
+            .then(function (data) {
+                var bookings = data.bookings || [];
+                var tbody = document.getElementById('upcoming-bookings-dash');
+                if (bookings.length === 0) {
+                    tbody.innerHTML =
+                        '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">' +
+                        '<div class="empty-state"><div class="icon">📅</div>' +
+                        '<p><span class="lang-en">No upcoming bookings</span>' +
+                        '<span class="lang-hi">कोई आगामी बुकिंग नहीं</span></p></div>' +
+                        '</td></tr>';
+                    return;
+                }
+                var html = '';
+                bookings.slice(0, 5).forEach(function (b) {
+                    var statusBadge = '';
+                    switch (b.status) {
+                        case 'pending':
+                            statusBadge = ("<span class=\"badge badge-warning\">" + "<span class=\"lang-en\">" + gettext("Pending") + "</span>" + "<span class=\"lang-hi\">" + "लंबित" + "</span>" + "</span>");
+                            break;
+                        case 'confirmed':
+                            statusBadge = ("<span class=\"badge badge-info\">" + "<span class=\"lang-en\">" + gettext("Confirmed") + "</span>" + "<span class=\"lang-hi\">" + "पुष्टि" + "</span>" + "</span>");
+                            break;
+                        case 'done':
+                            statusBadge = ("<span class=\"badge badge-success\">" + "<span class=\"lang-en\">" + gettext("Done") + "</span>" + "<span class=\"lang-hi\">" + "पूर्ण" + "</span>" + "</span>");
+                            break;
+                        case 'cancelled':
+                            statusBadge = ("<span class=\"badge badge-danger\">" + "<span class=\"lang-en\">" + gettext("Cancelled") + "</span>" + "<span class=\"lang-hi\">" + "रद्द" + "</span>" + "</span>");
+                            break;
+                        default:
+                            statusBadge = '<span class="badge badge-secondary">' + H.escapeHtml(b.status) + '</span>';
+                    }
+                    var roomInfo = b.room_number ? H.escapeHtml(b.room_number) : '';
+                    if (b.room_type_name) {
+                        roomInfo += roomInfo ? ' / ' : '';
+                        roomInfo += H.escapeHtml(b.room_type_name);
+                    }
+                    if (!roomInfo) roomInfo = '—';
+
+                    html +=
+                        '<tr class="clickable" onclick="window.location.href=\'/rooms/upcoming/\'">' +
+                        '<td class="fw-semibold">' + H.escapeHtml(b.guest_name) + '</td>' +
+                        '<td>' + H.escapeHtml(b.guest_phone || '—') + '</td>' +
+                        '<td>' + roomInfo + '</td>' +
+                        '<td>' + H.formatDate(b.check_in_date) + '</td>' +
+                        '<td>' + (b.advance_paid ? H.formatCurrency(b.advance_paid) : '—') + '</td>' +
+                        '<td>' + statusBadge + '</td>' +
+                        '</tr>';
+                });
+                tbody.innerHTML = html;
+            })
+            .catch(function () {
+                document.getElementById('upcoming-bookings-dash').innerHTML =
+                    '<tr><td colspan="6" class="text-center text-muted" style="padding:32px">' +
+                    '<span class="lang-en">Could not load bookings</span>' +
+                    '<span class="lang-hi">बुकिंग लोड नहीं हो सकी</span></td></tr>';
+            });
+    }
+
+    loadStats();
+    loadRecentBills();
+    loadUpcomingBookings();
+
+    // Auto-refresh every 30 seconds
+    setInterval(function () { loadStats(); loadRecentBills(); loadUpcomingBookings(); }, 30000);
+})();
+</script>
+{% endblock %}

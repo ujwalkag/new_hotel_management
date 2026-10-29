@@ -1,0 +1,201 @@
+{% load i18n %}
+{% language bill.language %}
+<!DOCTYPE html>
+<html lang="{{ bill.language|default:'en' }}">
+<head>
+    <meta charset="utf-8">
+    <title>{% translate "Receipt —" %} {{ bill.bill_number }}</title>
+    <style>
+        /* Inline receipt styles for standalone thermal print */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Nirmala UI', 'Mangal', 'Noto Sans Devanagari', 'Segoe UI', sans-serif;
+            font-size: 12px; line-height: 1.4;
+            color: #000; background: #fff;
+            display: flex; justify-content: center;
+            padding: 10px;
+        }
+        .receipt {
+            max-width: 302px; width: 100%;
+            padding: 8px;
+        }
+        .receipt-header { text-align: center; margin-bottom: 8px; }
+        .receipt-header h2 { font-size: 16px; margin-bottom: 2px; }
+        .receipt-header .address { font-size: 10px; margin: 2px 0; }
+        .receipt-header .phone { font-size: 10px; }
+        .divider {
+            border: none; border-top: 1px dashed #000;
+            margin: 6px 0;
+        }
+        .info-row {
+            display: flex; justify-content: space-between;
+            font-size: 11px; padding: 1px 0;
+        }
+        .items-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+        .items-table th {
+            border-bottom: 1px dashed #000;
+            padding: 4px 2px; text-align: left; font-size: 10px;
+        }
+        .items-table th:nth-child(2) { text-align: center; }
+        .items-table th:nth-child(3),
+        .items-table th:nth-child(4) { text-align: right; }
+        .items-table td { padding: 3px 2px; font-size: 11px; vertical-align: top; }
+        .items-table td:nth-child(2) { text-align: center; }
+        .items-table td:nth-child(3),
+        .items-table td:nth-child(4) { text-align: right; }
+        .totals { border-top: 1px dashed #000; padding-top: 4px; margin-top: 4px; }
+        .total-row {
+            display: flex; justify-content: space-between;
+            font-size: 12px; padding: 1px 0;
+        }
+        .total-row.grand {
+            font-weight: bold; font-size: 14px;
+            border-top: 1px dashed #000;
+            padding-top: 4px; margin-top: 4px;
+        }
+        .footer { text-align: center; margin-top: 12px; font-size: 11px; }
+        .footer .gstin { font-size: 9px; margin-top: 4px; color: #444; }
+        .no-print-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #f5f5f5; padding: 10px; text-align: center;
+            border-top: 1px solid #ddd; z-index: 10;
+        }
+        .no-print-bar button {
+            padding: 8px 24px; font-size: 14px; font-weight: 600;
+            border: none; border-radius: 6px; cursor: pointer;
+            margin: 0 4px;
+        }
+        .btn-print { background: #1a237e; color: #fff; }
+        .btn-close { background: #e0e0e0; color: #212121; }
+
+        @media print {
+            body * { visibility: hidden; }
+            .receipt, .receipt * { visibility: visible; }
+            .receipt {
+                position: absolute; left: 0; top: 0;
+                width: 80mm; max-width: 80mm;
+                margin: 0; padding: 2mm; font-size: 11px;
+            }
+            .no-print-bar { display: none !important; }
+            @page { margin: 0; size: 80mm auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt" id="receipt">
+        <!-- Hotel Header -->
+        <div class="receipt-header">
+            <h2 id="hotel-name">{% if bill.language == "hi" %}{{ hotel_name_hi|default:hotel_name }}{% else %}{{ hotel_name|default:"Hotel" }}{% endif %}</h2>
+            <p class="address" id="hotel-address">{{ hotel_address|default:"" }}</p>
+            <p class="phone" id="hotel-phone">{{ hotel_phone|default:"" }}</p>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Bill Info -->
+        <div class="info-row">
+            <span id="lbl-bill">
+                {% if bill.language == "hi" %}बिल नं:{% else %}Bill No:{% endif %}
+            </span>
+            <span>{{ bill.bill_number }}</span>
+        </div>
+        <div class="info-row">
+            <span id="lbl-date">
+                {% if bill.language == "hi" %}दिनांक:{% else %}Date:{% endif %}
+            </span>
+            <span>{{ bill.created_at|date:"d M Y, h:i A" }}</span>
+        </div>
+        {% if bill.customer_name %}
+        <div class="info-row">
+            <span>
+                {% if bill.language == "hi" %}ग्राहक:{% else %}Customer:{% endif %}
+            </span>
+            <span>{{ bill.customer_name }}</span>
+        </div>
+        {% endif %}
+
+        <hr class="divider">
+
+        <!-- Items Table -->
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th>{% if bill.language == "hi" %}आइटम{% else %}Item{% endif %}</th>
+                    <th>{% if bill.language == "hi" %}मात्रा{% else %}Qty{% endif %}</th>
+                    <th>{% if bill.language == "hi" %}दर{% else %}Rate{% endif %}</th>
+                    <th>{% if bill.language == "hi" %}रकम{% else %}Amt{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        {% if bill.language == "hi" %}
+                            {{ item.item_name_hi|default:item.item_name_en }}
+                        {% else %}
+                            {{ item.item_name_en }}
+                        {% endif %}
+                    </td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.price }}</td>
+                    <td>{{ item.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div class="totals">
+            <div class="total-row">
+                <span>{% if bill.language == "hi" %}उप-योग{% else %}Subtotal{% endif %}</span>
+                <span>₹{{ bill.subtotal }}</span>
+            </div>
+            {% if bill.gst_amount and bill.gst_amount > 0 %}
+            <div class="total-row">
+                <span>GST ({{ bill.gst_percentage }}%)</span>
+                <span>₹{{ bill.gst_amount }}</span>
+            </div>
+            {% endif %}
+            <div class="total-row grand">
+                <span>{% if bill.language == "hi" %}कुल{% else %}Total{% endif %}</span>
+                <span>₹{{ bill.total }}</span>
+            </div>
+            {% if bill.advance_paid %}
+            <div class="total-row"><span>{% if bill.language == "hi" %}अग्रिम भुगतान{% else %}Advance paid{% endif %}</span><span>₹{{ bill.advance_paid }}</span></div>
+            <div class="total-row grand"><span>{% if bill.language == "hi" %}शेष देय{% else %}Balance due{% endif %}</span><span>₹{{ bill.balance_due }}</span></div>
+            {% if bill.refund_due %}
+            <div class="total-row"><span>{% if bill.language == "hi" %}वापसी देय{% else %}Refund due{% endif %}</span><span>₹{{ bill.refund_due }}</span></div>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <hr class="divider">
+
+        <!-- Footer -->
+        <div class="footer">
+            {% if bill.language == "hi" %}
+                <p>धन्यवाद! फिर आइए।</p>
+            {% else %}
+                <p>Thank You! Visit Again.</p>
+            {% endif %}
+            {% if hotel_gstin %}
+            <p class="gstin">GSTIN: {{ hotel_gstin }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Print bar (hidden in print) -->
+    <div class="no-print-bar">
+        <button class="btn-print" onclick="window.print()">{% if bill.language == "hi" %}🖨️ प्रिंट करें{% else %}🖨️ Print{% endif %}</button>
+        <button class="btn-close" onclick="window.close()">{% if bill.language == "hi" %}बंद करें{% else %}Close{% endif %}</button>
+    </div>
+
+    <script>
+        // Auto-print on load (slight delay for rendering)
+        window.addEventListener('load', function () {
+            setTimeout(function () { window.print(); }, 400);
+        });
+    </script>
+</body>
+</html>
+{% endlanguage %}

@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Manage Accessories — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Manage Accessories</span>
+        <span class="lang-hi">सामग्री प्रबंधन</span>
+    </h1>
+    <p>
+        <span class="lang-en">Add, edit and manage party accessories</span>
+        <span class="lang-hi">पार्टी सामग्री जोड़ें, संपादित करें और प्रबंधित करें</span>
+    </p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>
+            <span class="lang-en">Accessories</span>
+            <span class="lang-hi">सामग्री</span>
+        </h3>
+        <button class="btn btn-primary btn-sm" onclick="PartyAcc.openAddModal()">
+            <span class="lang-en">+ Add Accessory</span>
+            <span class="lang-hi">+ सामग्री जोड़ें</span>
+        </button>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        <span class="lang-en">Name (EN)</span>
+                        <span class="lang-hi">नाम (EN)</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Name (HI)</span>
+                        <span class="lang-hi">नाम (HI)</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Price (₹)</span>
+                        <span class="lang-hi">मूल्य (₹)</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Status</span>
+                        <span class="lang-hi">स्थिति</span>
+                    </th>
+                    <th>
+                        <span class="lang-en">Actions</span>
+                        <span class="lang-hi">कार्रवाई</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="accessories-body">
+                <tr>
+                    <td colspan="5" class="text-center text-muted" style="padding:32px">
+                        <div class="loading-spinner"></div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add / Edit Accessory Modal -->
+<div id="modal-accessory" class="modal-overlay">
+    <div class="modal" style="max-width:520px">
+        <div class="modal-header">
+            <h3 id="modal-acc-title">
+                <span class="lang-en">Add Accessory</span>
+                <span class="lang-hi">सामग्री जोड़ें</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-accessory')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="acc-edit-id" value="">
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Name (English) *</span>
+                        <span class="lang-hi">नाम (अंग्रेज़ी) *</span>
+                    </label>
+                    <input type="text" id="acc-name-en" class="form-control"
+                           placeholder='{% translate "e.g. DJ System" %}'>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span class="lang-en">Name (Hindi) *</span>
+                        <span class="lang-hi">नाम (हिंदी) *</span>
+                    </label>
+                    <input type="text" id="acc-name-hi" class="form-control"
+                           placeholder="उदा. डीजे सिस्टम">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Price (₹) *</span>
+                    <span class="lang-hi">मूल्य (₹) *</span>
+                </label>
+                <input type="number" id="acc-price" class="form-control"
+                       placeholder="e.g. 5000" min="0" step="1">
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Description (English)</span>
+                    <span class="lang-hi">विवरण (अंग्रेज़ी)</span>
+                </label>
+                <textarea id="acc-desc-en" class="form-control" rows="2"
+                          placeholder='{% translate "Optional description..." %}'></textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Description (Hindi)</span>
+                    <span class="lang-hi">विवरण (हिंदी)</span>
+                </label>
+                <textarea id="acc-desc-hi" class="form-control" rows="2"
+                          placeholder="वैकल्पिक विवरण..."></textarea>
+            </div>
+            <div class="form-check">
+                <input type="checkbox" id="acc-active" checked>
+                <label for="acc-active" style="margin:0;font-weight:600;font-size:0.85rem">
+                    <span class="lang-en">Active</span>
+                    <span class="lang-hi">सक्रिय</span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-accessory')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-primary" id="btn-save-acc" onclick="PartyAcc.save()">
+                <span class="lang-en">Save</span>
+                <span class="lang-hi">सहेजें</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="modal-delete-acc" class="modal-overlay">
+    <div class="modal" style="max-width:400px">
+        <div class="modal-header">
+            <h3>
+                <span class="lang-en">Delete Accessory</span>
+                <span class="lang-hi">सामग्री हटाएं</span>
+            </h3>
+            <button class="modal-close" onclick="H.closeModal('modal-delete-acc')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>
+                <span class="lang-en">Are you sure you want to delete "<strong id="delete-acc-name"></strong>"? This cannot be undone.</span>
+                <span class="lang-hi">क्या आप "<strong id="delete-acc-name-hi"></strong>" को हटाना चाहते हैं? यह पूर्ववत नहीं किया जा सकता।</span>
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="H.closeModal('modal-delete-acc')">
+                <span class="lang-en">Cancel</span>
+                <span class="lang-hi">रद्द करें</span>
+            </button>
+            <button class="btn btn-danger" id="btn-confirm-delete-acc" onclick="PartyAcc.confirmDelete()">
+                <span class="lang-en">Delete</span>
+                <span class="lang-hi">हटाएं</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var allAcc = [];
+    var deleteId = null;
+
+    // ---- Load Accessories ----
+    function loadAcc() {
+        H.apiCall('/api/accessories/')
+            .then(function (data) {
+                allAcc = data.accessories || [];
+                renderTable();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load accessories'), 'error'); });
+    }
+
+    // ---- Render Table ----
+    function renderTable() {
+        var tbody = document.getElementById('accessories-body');
+        if (allAcc.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="5" class="text-center text-muted" style="padding:32px">' +
+                '<div class="empty-state"><div class="icon">🔧</div>' +
+                '<p><span class="lang-en">No accessories yet</span>' +
+                '<span class="lang-hi">अभी तक कोई सामग्री नहीं</span></p></div>' +
+                '</td></tr>';
+            return;
+        }
+        var html = '';
+        allAcc.forEach(function (a) {
+            var statusBadge = a.is_active
+                ? ("<span class=\"badge badge-success\">" + "<span class=\"lang-en\">" + gettext("Active") + "</span>" + "<span class=\"lang-hi\">" + "सक्रिय" + "</span>" + "</span>")
+                : ("<span class=\"badge badge-secondary\">" + "<span class=\"lang-en\">" + gettext("Inactive") + "</span>" + "<span class=\"lang-hi\">" + "निष्क्रिय" + "</span>" + "</span>");
+
+            html +=
+                '<tr>' +
+                '<td class="fw-semibold">' + H.escapeHtml(a.name_en) + '</td>' +
+                '<td>' + H.escapeHtml(a.name_hi || '—') + '</td>' +
+                '<td class="fw-bold">' + H.formatCurrency(a.price) + '</td>' +
+                '<td>' + statusBadge + '</td>' +
+                '<td>' +
+                '<div class="btn-group">' +
+                '<button class="btn btn-outline btn-sm" onclick="PartyAcc.openEditModal(' + a.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("Edit") + "</span>" + "<span class=\"lang-hi\">" + "संपादन" + "</span>") +
+                '</button>' +
+                '<button class="btn btn-danger btn-sm" onclick="PartyAcc.openDeleteModal(' + a.id + ')">' +
+                ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>") +
+                '</button>' +
+                '</div>' +
+                '</td>' +
+                '</tr>';
+        });
+        tbody.innerHTML = html;
+    }
+
+    // ---- Open Add Modal ----
+    function openAddModal() {
+        document.getElementById('acc-edit-id').value = '';
+        document.getElementById('acc-name-en').value = '';
+        document.getElementById('acc-name-hi').value = '';
+        document.getElementById('acc-price').value = '';
+        document.getElementById('acc-desc-en').value = '';
+        document.getElementById('acc-desc-hi').value = '';
+        document.getElementById('acc-active').checked = true;
+        document.getElementById('modal-acc-title').innerHTML =
+            ("<span class=\"lang-en\">" + gettext("Add Accessory") + "</span>" + "<span class=\"lang-hi\">" + "सामग्री जोड़ें" + "</span>");
+        H.openModal('modal-accessory');
+    }
+
+    // ---- Open Edit Modal ----
+    function openEditModal(id) {
+        var a = allAcc.find(function (x) { return x.id === id; });
+        if (!a) return;
+        document.getElementById('acc-edit-id').value = a.id;
+        document.getElementById('acc-name-en').value = a.name_en || '';
+        document.getElementById('acc-name-hi').value = a.name_hi || '';
+        document.getElementById('acc-price').value = a.price || '';
+        document.getElementById('acc-desc-en').value = a.description_en || '';
+        document.getElementById('acc-desc-hi').value = a.description_hi || '';
+        document.getElementById('acc-active').checked = a.is_active !== false;
+        document.getElementById('modal-acc-title').innerHTML =
+            ("<span class=\"lang-en\">" + gettext("Edit Accessory") + "</span>" + "<span class=\"lang-hi\">" + "सामग्री संपादित करें" + "</span>");
+        H.openModal('modal-accessory');
+    }
+
+    // ---- Save ----
+    function save() {
+        var nameEnEl = document.getElementById('acc-name-en');
+        var nameHiEl = document.getElementById('acc-name-hi');
+        var priceEl = document.getElementById('acc-price');
+
+        var valid = true;
+        if (!H.validateRequired(nameEnEl)) valid = false;
+        if (!H.validateRequired(nameHiEl)) valid = false;
+        if (!H.validateRequired(priceEl)) valid = false;
+        if (!valid) return;
+
+        var editId = document.getElementById('acc-edit-id').value;
+        var payload = {
+            name_en: nameEnEl.value.trim(),
+            name_hi: nameHiEl.value.trim(),
+            price: parseFloat(priceEl.value),
+            description_en: document.getElementById('acc-desc-en').value.trim(),
+            description_hi: document.getElementById('acc-desc-hi').value.trim(),
+            is_active: document.getElementById('acc-active').checked
+        };
+
+        var url = editId ? '/api/accessories/' + editId + '/update/' : '/api/accessories/create/';
+        var btn = document.getElementById('btn-save-acc');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall(url, 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(editId ? gettext('Accessory updated!') : gettext('Accessory created!'), 'success');
+                    H.closeModal('modal-accessory');
+                    loadAcc();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to save'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Save") + "</span>" + "<span class=\"lang-hi\">" + "सहेजें" + "</span>");
+            });
+    }
+
+    // ---- Delete ----
+    function openDeleteModal(id) {
+        deleteId = id;
+        var a = allAcc.find(function (x) { return x.id === id; });
+        if (!a) return;
+        document.getElementById('delete-acc-name').textContent = a.name_en;
+        document.getElementById('delete-acc-name-hi').textContent = a.name_hi || a.name_en;
+        H.openModal('modal-delete-acc');
+    }
+
+    function confirmDelete() {
+        if (!deleteId) return;
+        var btn = document.getElementById('btn-confirm-delete-acc');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        H.apiCall('/api/accessories/' + deleteId + '/delete/', 'POST')
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(gettext('Accessory deleted'), 'success');
+                    H.closeModal('modal-delete-acc');
+                    deleteId = null;
+                    loadAcc();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to delete'), 'error');
+                }
+            })
+            .catch(function (err) { H.showToast(gettext('Error: ') + err.message, 'error'); })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Delete") + "</span>" + "<span class=\"lang-hi\">" + "हटाएं" + "</span>");
+            });
+    }
+
+    // ---- Init ----
+    loadAcc();
+
+    window.PartyAcc = {
+        openAddModal: openAddModal,
+        openEditModal: openEditModal,
+        save: save,
+        openDeleteModal: openDeleteModal,
+        confirmDelete: confirmDelete
+    };
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,458 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Manual Bill — Hotel Manager" %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <span class="lang-en">Create Manual Bill</span>
+        <span class="lang-hi">मैनुअल बिल बनाएं</span>
+    </h1>
+    <p>
+        <span class="lang-en">Select items from the menu to build a bill</span>
+        <span class="lang-hi">बिल बनाने के लिए मेन्यू से आइटम चुनें</span>
+    </p>
+</div>
+
+<div class="billing-layout">
+    <!-- Left: Menu -->
+    <div>
+        <!-- Filter bar -->
+        <div class="filter-bar">
+            <select id="filter-category" class="form-control" style="max-width:180px">
+                <option value="">
+                    {% translate "All Categories" %}
+                </option>
+            </select>
+            <div class="veg-filter">
+                <button class="active" data-veg="">
+                    <span class="lang-en">All</span><span class="lang-hi">सभी</span>
+                </button>
+                <button data-veg="true">🟢
+                    <span class="lang-en">Veg</span><span class="lang-hi">शाकाहारी</span>
+                </button>
+                <button data-veg="false">🔴
+                    <span class="lang-en">Non-Veg</span><span class="lang-hi">मांसाहारी</span>
+                </button>
+            </div>
+            <input type="text" id="filter-search" class="form-control search-input"
+                   placeholder='{% translate "Search menu..." %}'>
+        </div>
+
+        <!-- Menu Grid -->
+        <div id="menu-grid" class="menu-grid">
+            <div class="empty-state" style="grid-column:1/-1">
+                <div class="loading-spinner"></div>
+                <p class="mt-2">
+                    <span class="lang-en">Loading menu…</span>
+                    <span class="lang-hi">मेन्यू लोड हो रहा है…</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Bill Panel -->
+    <div class="bill-panel">
+        <div class="card" style="position:sticky; top:24px;">
+            <div class="card-header">
+                <h3>
+                    <span class="lang-en">Bill</span>
+                    <span class="lang-hi">बिल</span>
+                </h3>
+                <span id="bill-count" class="badge badge-primary">0</span>
+            </div>
+
+            <!-- Customer Info -->
+            <div class="form-group">
+                <label>
+                    <span class="lang-en">Customer Name</span>
+                    <span class="lang-hi">ग्राहक का नाम</span>
+                </label>
+                <input type="text" id="customer-name" class="form-control"
+                       placeholder='{% translate "Optional" %}'>
+            </div>
+            <div class="form-row" style="grid-template-columns:1fr 1fr">
+                <div class="form-group mb-0">
+                    <label>
+                        <span class="lang-en">Phone</span>
+                        <span class="lang-hi">फ़ोन</span>
+                    </label>
+                    <input type="text" id="customer-phone" class="form-control"
+                           placeholder='{% translate "Optional" %}'>
+                </div>
+                <div class="form-group mb-0">
+                    <label>
+                        <span class="lang-en">Bill Language</span>
+                        <span class="lang-hi">बिल भाषा</span>
+                    </label>
+                    <select id="bill-language" class="form-control">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group mt-2">
+                <label>
+                    <span class="lang-en">Notes</span>
+                    <span class="lang-hi">टिप्पणियाँ</span>
+                </label>
+                <textarea id="bill-notes" class="form-control" rows="2"
+                          placeholder='{% translate "Additional notes..." %}'></textarea>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border-light);margin:12px 0">
+
+            <!-- Items List -->
+            <div id="bill-items" class="bill-items-list">
+                <div class="empty-state" style="padding:24px 0">
+                    <div class="icon">🛒</div>
+                    <p class="fs-sm">
+                        <span class="lang-en">No items added yet</span>
+                        <span class="lang-hi">अभी तक कोई आइटम नहीं जोड़ा गया</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- GST -->
+            <div style="margin-top:12px">
+                <div class="form-check mb-1">
+                    <input type="checkbox" id="gst-enabled">
+                    <label for="gst-enabled" style="margin:0;font-weight:600;font-size:0.85rem">
+                        <span class="lang-en">Apply GST</span>
+                        <span class="lang-hi">GST लागू करें</span>
+                    </label>
+                </div>
+                <select id="gst-rate-select" class="form-control" style="display:none">
+                    <option value="">
+                        {% translate "Select GST Rate" %}
+                    </option>
+                </select>
+            </div>
+
+            <!-- Totals -->
+            <div class="bill-summary" id="bill-summary">
+                <div class="line">
+                    <span>
+                        <span class="lang-en">Subtotal</span>
+                        <span class="lang-hi">उप-योग</span>
+                    </span>
+                    <span id="subtotal">₹0.00</span>
+                </div>
+                <div class="line" id="gst-line" style="display:none">
+                    <span>
+                        <span class="lang-en">GST</span>
+                        <span class="lang-hi">GST</span>
+                        (<span id="gst-pct">0</span>%)
+                    </span>
+                    <span id="gst-amount">₹0.00</span>
+                </div>
+                <div class="line total">
+                    <span>
+                        <span class="lang-en">Total</span>
+                        <span class="lang-hi">कुल</span>
+                    </span>
+                    <span id="grand-total">₹0.00</span>
+                </div>
+            </div>
+
+            <button id="btn-generate" class="btn btn-secondary btn-lg w-100 mt-2" disabled>
+                <span class="lang-en">Generate Bill</span>
+                <span class="lang-hi">बिल बनाएं</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var allItems = [];
+    var allCategories = [];
+    var gstRates = [];
+    var billItems = [];  // [{menuItem, quantity}]
+
+    // ---- Load Menu ----
+    function loadMenu() {
+        H.apiCall('/api/menu/')
+            .then(function (data) {
+                allItems = data.items || [];
+                allCategories = data.categories || [];
+                populateCategoryFilter();
+                renderMenu();
+            })
+            .catch(function () { H.showToast(gettext('Failed to load menu'), 'error'); });
+    }
+
+    // ---- Load GST Rates ----
+    function loadGstRates() {
+        H.apiCall('/api/gst/')
+            .then(function (data) {
+                gstRates = (data.rates || []).filter(function (r) { return r.is_active; });
+                var sel = document.getElementById('gst-rate-select');
+                sel.innerHTML = ("<option value=\"\">" + gettext("Select GST Rate") + "</option>");
+                gstRates.forEach(function (r) {
+                    sel.innerHTML += '<option value="' + r.id + '" data-pct="' + r.percentage + '">' +
+                        H.escapeHtml(r.name) + ' (' + r.percentage + '%)' + '</option>';
+                });
+            })
+            .catch(function () {});
+    }
+
+    // ---- Category Filter ----
+    function populateCategoryFilter() {
+        var sel = document.getElementById('filter-category');
+        sel.innerHTML = ("<option value=\"\">" + gettext("All Categories") + "</option>");
+        allCategories.forEach(function (c) {
+            if (!c.is_active) return;
+            var name = H.getLocalizedName(c);
+            sel.innerHTML += '<option value="' + c.id + '">' + H.escapeHtml(name) + '</option>';
+        });
+    }
+
+    // ---- Render Menu ----
+    function renderMenu() {
+        var catId = document.getElementById('filter-category').value;
+        var search = document.getElementById('filter-search').value.toLowerCase().trim();
+        var vegFilter = document.querySelector('.veg-filter button.active');
+        var vegVal = vegFilter ? vegFilter.getAttribute('data-veg') : '';
+
+        var filtered = allItems.filter(function (item) {
+            if (!item.is_orderable) return false;
+            if (catId && String(item.category_id) !== catId) return false;
+            if (vegVal === 'true' && !item.is_veg) return false;
+            if (vegVal === 'false' && item.is_veg) return false;
+            if (search) {
+                var hay = (item.name_en + ' ' + item.name_hi + ' ' + (item.description_en || '') + ' ' + (item.description_hi || '')).toLowerCase();
+                if (hay.indexOf(search) === -1) return false;
+            }
+            return true;
+        });
+
+        var grid = document.getElementById('menu-grid');
+        if (filtered.length === 0) {
+            grid.innerHTML =
+                '<div class="empty-state" style="grid-column:1/-1;padding:40px">' +
+                '<div class="icon">🍽️</div>' +
+                ("<p>" + "<span class=\"lang-en\">" + gettext("No items found") + "</span>") +
+                '<span class="lang-hi">कोई आइटम नहीं मिला</span></p></div>';
+            return;
+        }
+
+        var html = '';
+        filtered.forEach(function (item) {
+            var vegClass = item.is_veg ? '' : ' non-veg';
+            html +=
+                '<div class="menu-card" data-id="' + item.id + '">' +
+                  '<div class="menu-card-top">' +
+                    '<div class="item-name">' +
+                      '<span class="lang-en">' + H.escapeHtml(item.name_en) + '</span>' +
+                      '<span class="lang-hi">' + H.escapeHtml(item.name_hi || item.name_en) + '</span>' +
+                    '</div>' +
+                    '<span class="veg-badge' + vegClass + '"></span>' +
+                  '</div>' +
+                  '<div class="item-price">' + H.formatCurrency(item.price) + '</div>' +
+                  '<button class="btn-add" onclick="ManualBill.addItem(' + item.id + ')">' +
+                    ("<span class=\"lang-en\">" + gettext("+ Add") + "</span>" + "<span class=\"lang-hi\">" + "+ जोड़ें" + "</span>") +
+                  '</button>' +
+                '</div>';
+        });
+        grid.innerHTML = html;
+    }
+
+    // ---- Bill Management ----
+    function findBillItem(itemId) {
+        for (var i = 0; i < billItems.length; i++) {
+            if (billItems[i].menuItem.id === itemId) return i;
+        }
+        return -1;
+    }
+
+    function addItem(itemId) {
+        var idx = findBillItem(itemId);
+        if (idx >= 0) {
+            billItems[idx].quantity++;
+        } else {
+            var item = allItems.find(function (m) { return m.id === itemId; });
+            if (!item) return;
+            billItems.push({ menuItem: item, quantity: 1 });
+        }
+        renderBill();
+        H.showToast(interpolate(gettext('Added: %(name)s'), {name: H.getLocalizedName(allItems.find(function(m){return m.id===itemId}))}, true), 'success', 1500);
+    }
+
+    function updateQty(itemId, delta) {
+        var idx = findBillItem(itemId);
+        if (idx < 0) return;
+        billItems[idx].quantity += delta;
+        if (billItems[idx].quantity <= 0) billItems.splice(idx, 1);
+        renderBill();
+    }
+
+    function removeItem(itemId) {
+        var idx = findBillItem(itemId);
+        if (idx >= 0) billItems.splice(idx, 1);
+        renderBill();
+    }
+
+    function renderBill() {
+        var container = document.getElementById('bill-items');
+        var countEl = document.getElementById('bill-count');
+        var btnGenerate = document.getElementById('btn-generate');
+
+        if (billItems.length === 0) {
+            container.innerHTML =
+                '<div class="empty-state" style="padding:24px 0">' +
+                '<div class="icon">🛒</div>' +
+                ("<p class=\"fs-sm\">" + "<span class=\"lang-en\">" + gettext("No items added yet") + "</span>") +
+                '<span class="lang-hi">अभी तक कोई आइटम नहीं जोड़ा गया</span></p></div>';
+            countEl.textContent = '0';
+            btnGenerate.disabled = true;
+            calcTotals();
+            return;
+        }
+
+        var totalItems = 0;
+        var html = '';
+        billItems.forEach(function (bi) {
+            var item = bi.menuItem;
+            totalItems += bi.quantity;
+            var lineTotal = item.price * bi.quantity;
+            html +=
+                '<div class="bill-item">' +
+                  '<div class="item-info">' +
+                    '<div class="name">' +
+                      '<span class="lang-en">' + H.escapeHtml(item.name_en) + '</span>' +
+                      '<span class="lang-hi">' + H.escapeHtml(item.name_hi || item.name_en) + '</span>' +
+                    '</div>' +
+                    '<div class="price-each">' + H.formatCurrency(item.price) + gettext(' each') + '</div>' +
+                  '</div>' +
+                  '<div class="qty-control">' +
+                    '<button onclick="ManualBill.updateQty(' + item.id + ',-1)">−</button>' +
+                    '<span class="qty">' + bi.quantity + '</span>' +
+                    '<button onclick="ManualBill.updateQty(' + item.id + ',1)">+</button>' +
+                  '</div>' +
+                  '<span class="item-total">' + H.formatCurrency(lineTotal) + '</span>' +
+                  '<button class="remove-btn" onclick="ManualBill.removeItem(' + item.id + ')" title="Remove">✕</button>' +
+                '</div>';
+        });
+        container.innerHTML = html;
+        countEl.textContent = totalItems;
+        btnGenerate.disabled = false;
+        calcTotals();
+    }
+
+    function calcTotals() {
+        var subtotal = 0;
+        billItems.forEach(function (bi) { subtotal += bi.menuItem.price * bi.quantity; });
+
+        var gstEnabled = document.getElementById('gst-enabled').checked;
+        var gstSelect = document.getElementById('gst-rate-select');
+        var gstLine = document.getElementById('gst-line');
+        var gstPct = 0;
+        var gstAmt = 0;
+
+        if (gstEnabled) {
+            gstSelect.style.display = '';
+            var opt = gstSelect.selectedOptions[0];
+            if (opt && opt.value) {
+                gstPct = parseFloat(opt.getAttribute('data-pct')) || 0;
+            }
+            gstAmt = subtotal * gstPct / 100;
+            gstLine.style.display = '';
+        } else {
+            gstSelect.style.display = 'none';
+            gstLine.style.display = 'none';
+        }
+
+        document.getElementById('subtotal').textContent = H.formatCurrency(subtotal);
+        document.getElementById('gst-pct').textContent = gstPct;
+        document.getElementById('gst-amount').textContent = H.formatCurrency(gstAmt);
+        document.getElementById('grand-total').textContent = H.formatCurrency(subtotal + gstAmt);
+    }
+
+    // ---- Generate Bill ----
+    function generateBill() {
+        if (billItems.length === 0) return;
+        var btn = document.getElementById('btn-generate');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>';
+
+        var gstEnabled = document.getElementById('gst-enabled').checked;
+        var gstSelect = document.getElementById('gst-rate-select');
+        var gstRateId = gstEnabled && gstSelect.value ? parseInt(gstSelect.value) : null;
+
+        var items = billItems.map(function (bi) {
+            return {
+                menu_item_id: bi.menuItem.id,
+                quantity: bi.quantity,
+                price: bi.menuItem.price
+            };
+        });
+
+        var payload = {
+            customer_name: document.getElementById('customer-name').value.trim(),
+            customer_phone: document.getElementById('customer-phone').value.trim(),
+            notes: document.getElementById('bill-notes').value.trim(),
+            language: document.getElementById('bill-language').value,
+            gst_rate_id: gstRateId,
+            items: items
+        };
+
+        H.apiCall('/api/bill/create/', 'POST', payload)
+            .then(function (resp) {
+                if (resp.success) {
+                    H.showToast(interpolate(gettext('Bill %(number)s created!'), {number: resp.bill_number}, true), 'success');
+                    H.printReceipt(resp.bill_id);
+                    // Reset
+                    billItems = [];
+                    renderBill();
+                    document.getElementById('customer-name').value = '';
+                    document.getElementById('customer-phone').value = '';
+                    document.getElementById('bill-notes').value = '';
+                    document.getElementById('gst-enabled').checked = false;
+                    calcTotals();
+                } else {
+                    H.showToast(resp.error || gettext('Failed to create bill'), 'error');
+                }
+            })
+            .catch(function (err) {
+                H.showToast(gettext('Error: ') + err.message, 'error');
+            })
+            .finally(function () {
+                btn.disabled = false;
+                btn.innerHTML = ("<span class=\"lang-en\">" + gettext("Generate Bill") + "</span>" + "<span class=\"lang-hi\">" + "बिल बनाएं" + "</span>");
+            });
+    }
+
+    // ---- Event Bindings ----
+    document.getElementById('filter-category').addEventListener('change', renderMenu);
+    document.getElementById('filter-search').addEventListener('input', H.debounce(renderMenu, 250));
+
+    document.querySelectorAll('.veg-filter button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.veg-filter button').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            renderMenu();
+        });
+    });
+
+    document.getElementById('gst-enabled').addEventListener('change', calcTotals);
+    document.getElementById('gst-rate-select').addEventListener('change', calcTotals);
+    document.getElementById('btn-generate').addEventListener('click', generateBill);
+
+    // ---- Init ----
+    loadMenu();
+    loadGstRates();
+
+    // Public for onclick handlers
+    window.ManualBill = {
+        addItem: addItem,
+        updateQty: updateQty,
+        removeItem: removeItem
+    };
+})();
+</script>
+{% endblock %}

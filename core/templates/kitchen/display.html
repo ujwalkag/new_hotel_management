@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Kitchen Display — Hotel Manager" %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Override base layout — full screen, no sidebar */
+    .sidebar, .sidebar-toggle, .sidebar-backdrop { display: none !important; }
+    .main-content { margin-left: 0 !important; padding: 0 !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="kitchen-layout">
+    <!-- Header -->
+    <div class="kitchen-header">
+        <h1>
+            <span class="lang-en">🍳 Kitchen Display</span>
+            <span class="lang-hi">🍳 रसोई डिस्प्ले</span>
+        </h1>
+        <div class="controls">
+            <div class="kitchen-stats" id="kitchen-stats">
+                <div class="kitchen-stat">
+                    <strong id="stat-new">0</strong>
+                    <span class="lang-en">New</span><span class="lang-hi">नया</span>
+                </div>
+                <div class="kitchen-stat">
+                    <strong id="stat-preparing">0</strong>
+                    <span class="lang-en">Preparing</span><span class="lang-hi">बन रहा</span>
+                </div>
+            </div>
+            <div class="lang-toggle" style="min-width:120px">
+                <button data-lang="en" class="active">EN</button>
+                <button data-lang="hi">हिं</button>
+            </div>
+            <a href="/" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.3)">
+                ← <span class="lang-en">Back</span><span class="lang-hi">वापस</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Orders Grid -->
+    <div class="kitchen-grid" id="orders-grid">
+        <div class="empty-state" style="grid-column:1/-1;color:rgba(255,255,255,0.5)">
+            <div class="loading-spinner" style="border-color:rgba(255,255,255,0.2);border-top-color:#fff"></div>
+            <p class="mt-2">
+                <span class="lang-en">Loading orders…</span>
+                <span class="lang-hi">ऑर्डर लोड हो रहे हैं…</span>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var H = window.Hotel;
+    var previousOrderIds = [];
+    var pollTimer = null;
+    var POLL_INTERVAL = 3000;
+
+    function loadOrders() {
+        H.apiCall('/api/orders/', 'GET', { status: 'new,preparing' })
+            .then(function (data) {
+                var orders = data.orders || [];
+                detectNewOrders(orders);
+                renderOrders(orders);
+                updateStats(orders);
+            })
+            .catch(function () {
+                // Silently retry
+            });
+    }
+
+    function detectNewOrders(orders) {
+        var currentIds = orders.map(function (o) { return o.id; });
+        var newOnes = currentIds.filter(function (id) {
+            return previousOrderIds.indexOf(id) === -1;
+        });
+        if (previousOrderIds.length > 0 && newOnes.length > 0) {
+            H.playBeep(880, 300);
+            setTimeout(function () { H.playBeep(880, 300); }, 400);
+        }
+        previousOrderIds = currentIds;
+    }
+
+    function updateStats(orders) {
+        var newCount = 0, prepCount = 0;
+        orders.forEach(function (o) {
+            if (o.status === 'new') newCount++;
+            else if (o.status === 'preparing') prepCount++;
+        });
+        document.getElementById('stat-new').textContent = newCount;
+        document.getElementById('stat-preparing').textContent = prepCount;
+    }
+
+    function renderOrders(orders) {
+        var grid = document.getElementById('orders-grid');
+
+        if (orders.length === 0) {
+            grid.innerHTML =
+                '<div class="empty-state" style="grid-column:1/-1;color:rgba(255,255,255,0.5);padding:60px">' +
+                '<div class="icon" style="font-size:4rem">✅</div>' +
+                '<p style="font-size:1.2rem;margin-top:16px">' +
+                '<span class="lang-en">All orders complete!</span>' +
+                '<span class="lang-hi">सभी ऑर्डर पूरे!</span></p></div>';
+            return;
+        }
+
+        // Sort: new first, then preparing, then by created_at ascending
+        orders.sort(function (a, b) {
+            var orderMap = { 'new': 0, 'preparing': 1 };
+            var sa = orderMap[a.status] !== undefined ? orderMap[a.status] : 2;
+            var sb = orderMap[b.status] !== undefined ? orderMap[b.status] : 2;
+            if (sa !== sb) return sa - sb;
+            return new Date(a.created_at) - new Date(b.created_at);
+        });
+
+        var lang = H.getCurrentLang();
+        var html = '';
+        orders.forEach(function (order) {
+            var statusClass = 'status-' + order.status;
+            var elapsed = H.timeAgo(order.created_at);
+
+            // Items
+            var itemsHtml = '';
+            (order.items || []).forEach(function (item) {
+                var name = lang === 'hi' ? (item.item_name_hi || item.item_name_en) : item.item_name_en;
+                var notesStr = item.notes ? '<div class="item-notes">' + H.escapeHtml(item.notes) + '</div>' : '';
+                itemsHtml +=
+                    '<li>' +
+                    '<span><span class="item-qty">' + item.quantity + '×</span> ' + H.escapeHtml(name) + notesStr + '</span>' +
+                    '</li>';
+            });
+
+            // Action buttons
+            var actionsHtml = '';
+            if (order.status === 'new') {
+                actionsHtml =
+                    '<button onclick="KitchenDisplay.updateStatus(' + order.id + ', \'preparing\')">' +
+                    ("<span class=\"lang-en\">" + gettext("▶ Start") + "</span>" + "<span class=\"lang-hi\">" + "▶ शुरू करें" + "</span>" + "</button>");
+            } else if (order.status === 'preparing') {
+                actionsHtml =
+                    '<button onclick="KitchenDisplay.updateStatus(' + order.id + ', \'done\')">' +
+                    ("<span class=\"lang-en\">" + gettext("✓ Done") + "</span>" + "<span class=\"lang-hi\">" + "✓ तैयार" + "</span>" + "</button>");
+            }
+
+            html +=
+                '<div class="order-card ' + statusClass + '" id="order-' + order.id + '">' +
+                  '<div class="order-head">' +
+                    '<div>' +
+                      '<div class="order-num">#' + H.escapeHtml(order.order_number) + '</div>' +
+                      '<div class="table-num">' +
+                        ("<span class=\"lang-en\">" + gettext("Table") + "</span>" + "<span class=\"lang-hi\">" + "टेबल" + "</span>" + " ") +
+                        H.escapeHtml(order.table_number || '—') +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="order-time">' +
+                      elapsed +
+                      '<small>' + H.formatTime(order.created_at) + '</small>' +
+                    '</div>' +
+                  '</div>' +
+                  '<ul class="order-items-list">' + itemsHtml + '</ul>' +
+                  '<div class="order-actions">' + actionsHtml + '</div>' +
+                '</div>';
+        });
+
+        grid.innerHTML = html;
+    }
+
+    function updateStatus(orderId, newStatus) {
+        H.apiCall('/api/order/' + orderId + '/update/', 'POST', { status: newStatus })
+            .then(function (resp) {
+                if (resp.success) {
+                    if (newStatus === 'done') {
+                        // Flash green then remove
+                        var card = document.getElementById('order-' + orderId);
+                        if (card) {
+                            card.className = 'order-card status-done';
+                            setTimeout(function () {
+                                if (card.parentNode) card.parentNode.removeChild(card);
+                            }, 1200);
+                        }
+                    }
+                    // Reload after a brief delay
+                    setTimeout(loadOrders, newStatus === 'done' ? 1500 : 300);
+                } else {
+                    H.showToast(resp.error || gettext('Update failed'), 'error');
+                }
+            })
+            .catch(function (err) {
+                H.showToast(gettext('Error: ') + err.message, 'error');
+            });
+    }
+
+    // Start polling
+    loadOrders();
+    pollTimer = setInterval(loadOrders, POLL_INTERVAL);
+
+    // Cleanup on page leave
+    window.addEventListener('beforeunload', function () {
+        if (pollTimer) clearInterval(pollTimer);
+    });
+
+    window.KitchenDisplay = {
+        updateStatus: updateStatus
+    };
+})();
+</script>
+{% endblock %}
