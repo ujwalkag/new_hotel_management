@@ -16,13 +16,8 @@ The utility opens `http://127.0.0.1:8157/` and uses the repository's
 `db.sqlite3`. To use another database:
 
 ```powershell
-tools\internal\database\emergency_manager\run_db_manager.bat --database "D:\Hotel Data\hotel.sqlite3"
+tools\internal\database\emergency_manager\run_db_manager.bat --database C:\private\hotel.sqlite3
 ```
-
-The path in that example is not hardcoded. The manager uses the repository's
-`db.sqlite3` by default and resolves all other paths relative to its own
-directory. Quote any database path that contains spaces. You can also set
-`HOTEL_DATABASE_PATH` instead of passing `--database`.
 
 Sign in with the hotel application's Admin PIN. The manager reads the
 `admin_pin_hash` value from `core_hotelsettings`; PIN hashes cannot be changed
