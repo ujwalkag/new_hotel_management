@@ -243,6 +243,12 @@ The default database is `db.sqlite3` beside `manage.py`. Set
 `HOTEL_DATABASE_PATH` to an absolute filename to use a different database; its
 parent directory must already exist. No cloud account or database service is used.
 
+Emergency raw-database maintenance is available as a **separate local
+application**, not as a route or screen in the hotel app. See the
+[standalone emergency database manager](tools/internal/database/emergency_manager/README.md)
+for the launcher, hidden-bill recovery workflow, backups, audit trail, and
+PIN-confirmed deletion controls. Close the hotel app before using it.
+
 Before upgrading or copying the database, close the native app and stop any LAN
 server. Copy the database to a private backup location:
 
